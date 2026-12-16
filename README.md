@@ -2,7 +2,7 @@
 
 > **Note:** This repository is a **portfolio snapshot** published from the private production repository. Operational hostnames, IP addresses, domains, credentials, and student/organisation identifiers have been removed or redacted.
 
-> **Nov 16 2026 Incident:** During the live online election, matric-number-only login allowed third parties who knew other students' matric numbers to cast ballots in their place (~450 of 513 marked as voted), leading the election to be voided and re-held in person. See the full post-incident write-up and planned mitigations in [docs/incident-nov-16-2026.md](docs/incident-nov-16-2026.md).
+> **Nov 16 2026 incident:** login used the matric number alone. During the live election, voters reported that their matric numbers had already been used to vote. About 450 of 513 were marked as voted by then; how many of those ballots were cast by someone else cannot be determined. The election was voided and re-held in person. See the full post-incident write-up and planned mitigations in [docs/incident-nov-16-2026.md](docs/incident-nov-16-2026.md).
 
 A single-server online student election portal designed to run reliably on a constrained 1 GB RAM / 1 vCPU Linux VM. Voting state transitions, one-voter-one-vote enforcement, and ballot secrecy rules live inside PostgreSQL functions and triggers, while a thin Flask web tier renders mobile-first HTML pages with no third-party scripts or external assets.
 
