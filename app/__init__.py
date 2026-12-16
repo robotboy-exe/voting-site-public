@@ -46,7 +46,10 @@ def create_app(config: Config = None) -> Flask:
 
     @app.context_processor
     def election_time_context():
-        return {"election_timezone": config.election_timezone}
+        return {
+            "election_timezone": config.election_timezone,
+            "demo_banner": config.demo_banner,
+        }
 
     import atexit
     atexit.register(close_db_pools)

@@ -21,6 +21,7 @@
     {%- if page_error %}<div class="alert alert-error" role="alert">{{ page_error }}</div>{% if start_again_link %}<a class="btn" href="/">Start again</a>{% endif %}{% endif %}
     {% block content %}{% endblock %}
   </main>
+  {%- if demo_banner %}<aside class="demo-banner" role="status"><div class="alert alert-info">{{ demo_banner }}</div></aside>{% endif %}
 
   <footer class="site-footer">
     {% block footer %}

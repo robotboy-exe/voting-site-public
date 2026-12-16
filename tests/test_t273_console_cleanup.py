@@ -92,7 +92,7 @@ def test_footer_carries_no_date_on_any_page(client, app):  # noqa: F811
 # ---------------------------------------------------------------------------
 
 PALETTE = {
-    "--uniben-purple": "#88088F", "--convocation-violet": "#413A73", "--academic-gold": "#E9CF92",
+    "--brand-purple": "#88088F", "--convocation-violet": "#413A73", "--academic-gold": "#E9CF92",
     "--signboard-green": "#26483F", "--gate-terracotta": "#E1966D", "--soft-lavender": "#F7F4F8",
     "--white": "#FFFFFF", "--ink": "#1F1A2B", "--muted-plum": "#5B5368", "--warning-red": "#B3261E",
     "--warning-red-tint": "#FDF2F1",
@@ -126,16 +126,16 @@ def test_palette_variables_hold_the_exact_section_g_values():
 
 # Section G pairs, plus the text-on-background pairs this stylesheet adds.
 SECTION_G_PAIRS = [
-    ("--white", "--uniben-purple"), ("--white", "--convocation-violet"), ("--white", "--signboard-green"),
+    ("--white", "--brand-purple"), ("--white", "--convocation-violet"), ("--white", "--signboard-green"),
     ("--white", "--warning-red"), ("--ink", "--white"), ("--ink", "--soft-lavender"),
-    ("--ink", "--academic-gold"), ("--uniben-purple", "--white"), ("--convocation-violet", "--white"),
+    ("--ink", "--academic-gold"), ("--brand-purple", "--white"), ("--convocation-violet", "--white"),
     ("--muted-plum", "--white"),
 ]
 ADDED_PAIRS = [
     ("--warning-red", "--warning-red-tint"), ("--ink", "--warning-red-tint"), ("--white", "--violet-hover"),
     ("--white", "--red-hover"), ("--muted-plum", "--soft-lavender"), ("--signboard-green", "--green-tint"),
     ("--convocation-violet", "--lavender-tint"), ("--violet-hover", "--lavender-tint"),
-    ("--ink", "--lavender-tint"), ("--white", "--muted-plum"), ("--uniben-purple", "--soft-lavender"),
+    ("--ink", "--lavender-tint"), ("--white", "--muted-plum"), ("--brand-purple", "--soft-lavender"),
     ("--warning-red", "--white"), ("--muted-plum", "--warning-red-tint"),
 ]
 

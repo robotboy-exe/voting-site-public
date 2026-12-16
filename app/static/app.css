@@ -6,10 +6,10 @@
   font-display: swap;
 }
 
-/* T273 site palette (Option B), sampled from University of Benin images; colors only, no crest or logo.
+/* T273 site palette (Option B), sampled from the university images; colors only, no crest or logo.
    Exact values from the cleanup change list, section G. Derived tints below are marked "derived". */
 :root {
-  --uniben-purple: #88088F;      /* Primary: header band */
+  --brand-purple: #88088F;      /* Primary: header band */
   --convocation-violet: #413A73; /* Deep: buttons and links */
   --academic-gold: #E9CF92;      /* Accent: header line, Draft / Not locked badges; never text on white */
   --signboard-green: #26483F;    /* Success: Locked / Open badges */
@@ -70,7 +70,7 @@ body {
   gap: 0.625rem;
   font-size: 1.25rem;
   font-weight: 700;
-  color: var(--uniben-purple);
+  color: var(--brand-purple);
 }
 
 .site-logo {
@@ -84,6 +84,16 @@ body {
 .main-content {
   max-width: 600px;
   margin: 0 auto;
+}
+
+.demo-banner {
+  max-width: 600px;
+  margin: 0.75rem auto 0;
+  padding: 0 1rem;
+}
+
+.demo-banner .alert {
+  margin-bottom: 0;
 }
 
 .card {
@@ -722,7 +732,7 @@ a {
   max-width: none;
   margin: 0 -1rem 1.5rem;
   padding: 0.9rem 1rem;
-  background: var(--uniben-purple);
+  background: var(--brand-purple);
   border-bottom: 3px solid var(--academic-gold);
 }
 
@@ -1232,7 +1242,7 @@ body.entry {
 .console .phone-band {
   flex: 0 0 auto;
   padding: 0.55rem 0.75rem;
-  background: var(--uniben-purple);
+  background: var(--brand-purple);
   color: var(--white);
   font-size: 0.95rem;
   font-weight: 700;
@@ -1419,7 +1429,7 @@ body.entry {
 
 .console .picture-thumb:empty { display: none; }
 
-/* --- T291: compact phone layout for the positions editor (UNIBEN palette Option B) ---------------
+/* --- T291: compact phone layout for the positions editor (BRAND palette Option B) ---------------
    Buttons: one primary (filled violet: Save Ballot), secondary (violet outline), danger (red, only for
    removing), icon-only buttons (44 px, always named by aria-label). Every touch target is 44 px. */
 .console .editor-position {
@@ -2098,7 +2108,7 @@ body:has(#ballot-section) .position-card h2::before {
   height: 0.95em;
   margin-right: 0.55rem;
   vertical-align: -0.1em;
-  background: var(--uniben-purple);
+  background: var(--brand-purple);
   border-radius: 3px;
 }
 
@@ -2176,7 +2186,7 @@ body:has(#ballot-section) .voting-timer-text::before {
   height: 0.55rem;
   margin-right: 0.5rem;
   vertical-align: 0.1em;
-  background: var(--uniben-purple);
+  background: var(--brand-purple);
   border-radius: 50%;
 }
 
@@ -2959,7 +2969,7 @@ body:not([class]):has(> .main-content > .card > .table-info) .card:not(:first-ch
   height: 0.95em;
   margin-right: 0.55rem;
   vertical-align: -0.1em;
-  background: var(--uniben-purple);
+  background: var(--brand-purple);
   border-radius: 3px;
 }
 

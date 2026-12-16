@@ -13,6 +13,7 @@ class Config:
     admin_password_hash: Optional[str] = None
     admin_totp_secret: Optional[str] = None
     voting_url: Optional[str] = None
+    demo_banner: Optional[str] = None
     max_pool_conn: int = 5
     min_pool_conn: int = 1
 
@@ -51,6 +52,7 @@ def load_config() -> Config:
     admin_password_hash = os.environ.get("ADMIN_PASSWORD_HASH", "").strip() or None
     admin_totp_secret = os.environ.get("ADMIN_TOTP_SECRET", "").strip() or None
     voting_url = os.environ.get("VOTING_URL", "").strip() or None
+    demo_banner = os.environ.get("DEMO_BANNER", "").strip() or None
 
     max_pool_conn = int(os.environ.get("DB_POOL_MAX_CONN", "2"))
     min_pool_conn = int(os.environ.get("DB_POOL_MIN_CONN", "1"))
@@ -80,6 +82,7 @@ def load_config() -> Config:
         admin_password_hash=admin_password_hash,
         admin_totp_secret=admin_totp_secret,
         voting_url=voting_url,
+        demo_banner=demo_banner,
         max_pool_conn=max_pool_conn,
         min_pool_conn=min_pool_conn,
     )

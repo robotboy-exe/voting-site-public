@@ -1,5 +1,7 @@
 """Admin wording pins for text no other test held exactly (admin-copy-2)."""
 import re
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 import psycopg
 
@@ -59,15 +61,20 @@ def test_voting_controls_page_title_and_header_band(client, app):  # noqa: F811
 
 
 def test_schedule_saved_message_is_the_whole_approved_sentence(client, app):  # noqa: F811
+    from app.admin.routes import readable_time
+
+    future_dt = (datetime.now(ZoneInfo("Africa/Lagos")).replace(hour=9, minute=30, second=0, microsecond=0)
+                 + timedelta(days=7))
     _, th = login_admin(client, app, step_up=True)
     with app.app_context():
         csrf = app.csrf_manager.generate_token(f"admin_election_{th.hex()}")
+        expected_time = readable_time(future_dt)
     res = client.post("/admin/election/schedule", data={
-        "csrf_token": csrf, "scheduled_opens_at": "2026-11-20T09:30", "window_minutes": "120"})
+        "csrf_token": csrf, "scheduled_opens_at": future_dt.strftime("%Y-%m-%dT%H:%M"), "window_minutes": "120"})
     page = res.get_data(as_text=True)
     alerts = [re.sub(r"\s+", " ", a).strip()
               for a in re.findall(r'<div class="alert alert-success"[^>]*>(.*?)</div>', page, re.S)]
-    assert alerts == ["Schedule saved. You can open the election from Fri 20 Nov 2026, 09:30. "
+    assert alerts == [f"Schedule saved. You can open the election from {expected_time}. "
                       "Voting will last 120 minutes from the moment you open it. The closing time is set then."], alerts
 
 

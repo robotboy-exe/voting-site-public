@@ -4,7 +4,7 @@
 const { chromium } = require('playwright');
 
 (async () => {
-  const [base, code, cookie, width, height, flowName] = process.argv.slice(2);
+  const [base, code, cookie, width, height, flowName, futureIso] = process.argv.slice(2);
   const browser = await chromium.launch();
   const out = [];
   for (const [w, h] of [[parseInt(width, 10), parseInt(height, 10)]]) {
@@ -14,7 +14,7 @@ const { chromium } = require('playwright');
       const page = await ctx.newPage();
       const o = { width: w, flow };
       const cfg = flow === 'schedule'
-        ? { path: '/admin/election', fill: { '#scheduled_opens_at': '2026-11-20T09:30', '#window_minutes': '120' }, button: 'Save Schedule', box: '#schedule-totp', keep: ['#scheduled_opens_at', '#window_minutes'], done: 'full voting window will be 120 minutes' }
+        ? { path: '/admin/election', fill: { '#scheduled_opens_at': futureIso || '2026-11-20T09:30', '#window_minutes': '120' }, button: 'Save Schedule', box: '#schedule-totp', keep: ['#scheduled_opens_at', '#window_minutes'], done: 'full voting window will be 120 minutes' }
         : { path: '/admin/settings', fill: { '#session_minutes': '25', '#admin_idle_minutes': '40' }, button: 'Save Settings', box: '#settings-totp', keep: ['#session_minutes', '#admin_idle_minutes'], done: 'Time per voter is now 25 minutes.' };
       await page.goto(base + cfg.path);
       for (const [sel, val] of Object.entries(cfg.fill)) await page.fill(sel, val);

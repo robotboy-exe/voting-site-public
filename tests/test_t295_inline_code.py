@@ -10,6 +10,8 @@ and a code typed beside the button finishes the job in one press, with the saved
 """
 import io
 import re
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 import psycopg
 import pytest
@@ -65,7 +67,11 @@ def checkbox_unticked(page, action, name):
 
 # --- lifecycle: schedule -------------------------------------------------------------------------------------------
 
-SCHEDULE = {"scheduled_opens_at": "2026-11-20T09:30", "window_minutes": "120"}
+_FUTURE_DT = (datetime.now(ZoneInfo("Africa/Lagos")).replace(hour=9, minute=30, second=0, microsecond=0)
+              + timedelta(days=7))
+_FUTURE_ISO = _FUTURE_DT.strftime("%Y-%m-%dT%H:%M")
+_FUTURE_DB = _FUTURE_DT.strftime("%Y-%m-%d %H:%M")
+SCHEDULE = {"scheduled_opens_at": _FUTURE_ISO, "window_minutes": "120"}
 
 
 def test_schedule_with_a_lapsed_code_keeps_the_typed_time_and_window_and_asks_for_the_code(web):
@@ -77,7 +83,7 @@ def test_schedule_with_a_lapsed_code_keeps_the_typed_time_and_window_and_asks_fo
     page = res.get_data(as_text=True)
     assert res.status_code == 200                                  # not a redirect to another page
     asks_for_code(page, "/admin/election/schedule", "save the schedule")
-    assert 'value="2026-11-20T09:30"' in page and 'name="window_minutes" value="120"' in page
+    assert f'value="{_FUTURE_ISO}"' in page and 'name="window_minutes" value="120"' in page
     assert election_state() == before                              # nothing was written
 
 
@@ -92,7 +98,7 @@ def test_schedule_with_the_code_beside_the_button_saves_and_reads_the_window_bac
     assert "Schedule saved." in page and "Voting will last 120 minutes" in page
     assert "The closing time is set then." in page
     assert election_state()[3] == 120                              # the database holds it
-    assert one("SELECT to_char(scheduled_opens_at AT TIME ZONE 'Africa/Lagos', 'YYYY-MM-DD HH24:MI') FROM election") == "2026-11-20 09:30"
+    assert one("SELECT to_char(scheduled_opens_at AT TIME ZONE 'Africa/Lagos', 'YYYY-MM-DD HH24:MI') FROM election") == _FUTURE_DB
     assert 'name="window_minutes" value="120"' in page             # the form shows the stored value
 
 
@@ -105,7 +111,7 @@ def test_schedule_with_a_wrong_code_keeps_the_values_says_so_and_saves_nothing(w
     res = client.post("/admin/election/schedule", data={"csrf_token": csrf(app, th, "election"), "totp": "000000", **SCHEDULE})
     page = res.get_data(as_text=True)
     assert res.status_code == 200 and "That code did not work." in page
-    assert 'name="window_minutes" value="120"' in page and 'value="2026-11-20T09:30"' in page
+    assert 'name="window_minutes" value="120"' in page and f'value="{_FUTURE_ISO}"' in page
     assert election_state() == before
 
 
@@ -459,7 +465,7 @@ def test_a_refused_save_keeps_the_typed_values_focuses_the_code_box_and_the_same
                 with psycopg.connect(ADMIN_URL, autocommit=True) as conn:
                     conn.execute("SELECT admin_start_session(%s)", (hash_token(token),))
                 run = subprocess.run(["node", str(Path(__file__).parent / "browser" / "t295_codebox.js"),
-                                      f"http://localhost:{server.server_port}", secret_totp.now(), token, str(width), str(height), flow],
+                                      f"http://localhost:{server.server_port}", secret_totp.now(), token, str(width), str(height), flow, _FUTURE_ISO],
                                      capture_output=True, text=True, timeout=120)
                 assert run.returncode == 0, run.stderr[-1500:] + run.stdout[-500:]
                 results += json.loads(run.stdout.strip().splitlines()[-1])
@@ -470,7 +476,7 @@ def test_a_refused_save_keeps_the_typed_values_focuses_the_code_box_and_the_same
         at = f'{r["width"]}px {r["flow"]}'
         assert r["note"].startswith("Enter your authenticator code to save the "), (at, r["note"])
         assert r["focusedId"] == f'{r["flow"]}-totp', at                              # the box beside the button has focus
-        assert r["kept"] == (["2026-11-20T09:30", "120"] if r["flow"] == "schedule" else ["25", "40"]), (at, r["kept"])
+        assert r["kept"] == ([_FUTURE_ISO, "120"] if r["flow"] == "schedule" else ["25", "40"]), (at, r["kept"])
         assert r["pageOverflows"] is False, at
         assert r["box"]["h"] >= 43.5 and r["box"]["inView"] is True and r["button"]["h"] >= 43.5, (at, r["box"], r["button"])
         assert r["noMoreNote"] is True and r["kept"] == r["keptAfter"], at
