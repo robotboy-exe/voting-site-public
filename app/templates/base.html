@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Student Election{% endblock %}</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png">
+  <link rel="stylesheet" href="/static/app.css">
+  {% block extra_head %}{% endblock %}
+</head>
+<body{% block body_attrs %}{% endblock %}>
+  <header class="site-header">
+    <div class="site-title">
+      <img class="site-logo" src="/static/header-logo.png" alt="" width="40" height="40">
+      <span>{% block header_title %}Student Election 2026{% endblock %}</span>
+    </div>
+  </header>
+
+  <main class="main-content">
+    {%- if page_error %}<div class="alert alert-error" role="alert">{{ page_error }}</div>{% if start_again_link %}<a class="btn" href="/">Start again</a>{% endif %}{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    {% block footer %}
+    <p>Official Student Election Portal</p>
+    {% endblock %}
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

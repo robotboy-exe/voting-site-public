@@ -1,0 +1,15 @@
+{#- T275: plain names for the stored admin action codes (display only; the stored log is unchanged).
+    Unknown codes are shown with underscores turned into spaces. -#}
+{% macro action_label(code) -%}
+{%- set labels = {
+  'login': 'Signed in', 'logout': 'Signed out',
+  'import_roster': 'Imported the roster', 'freeze_roster': 'Froze the roster',
+  'add_voter': 'Added a voter', 'update_ballot': 'Saved the ballot', 'upload_candidate_picture': 'Added a candidate picture', 'delete_candidate_picture': 'Deleted a candidate picture', 'freeze_ballot': 'Froze the ballot',
+  'freeze': 'Froze roster and ballot', 'settings': 'Saved the settings', 'schedule': 'Saved the schedule',
+  'configure_official_window': 'Set the voting length', 'open': 'Opened the election',
+  'extend': 'Extended the closing time', 'close': 'Closed the election', 'certify_results': 'Certified the results',
+  'cap_reset': 'Reset the email limit', 'issue_helpdesk': 'Issued a help desk code',
+  'send_requested': 'Requested an email batch', 'void_code': 'Cancelled a voting code',
+} -%}
+{{ labels.get(code, (code or '')|replace('_', ' ')|capitalize) }}
+{%- endmacro %}

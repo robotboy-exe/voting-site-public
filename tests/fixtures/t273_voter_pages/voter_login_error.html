@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voter Login &bull; Student Election</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png">
+  <link rel="stylesheet" href="/static/app.css">
+  
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-title">
+      <img class="site-logo" src="/static/header-logo.png" alt="" width="40" height="40">
+      <span>Student Election 2026</span>
+    </div>
+  </header>
+
+  <main class="main-content">
+    
+<div class="card">
+  <h2>Voter Login</h2>
+  <p class="text-muted">Enter your matric number.</p>
+
+  <form method="POST" action="/login" novalidate>
+    <input type="hidden" name="csrf_token" value="CSRF-FIXED-TOKEN">
+
+    <div class="form-group">
+      <label for="matric_number">Matric Number</label>
+      <input type="text" id="matric_number" name="matric_number" required autofocus
+             placeholder="e.g. RUN/2026/0001" autocomplete="off" autocorrect="off" autocapitalize="characters"
+             aria-describedby="matric-error" aria-invalid="true">
+      
+      <div id="matric-error" class="alert alert-error" role="alert">
+        Matric number not valid. Check it and try again.
+      </div>
+      
+    </div>
+
+    <button type="submit" class="btn">Log In</button>
+  </form>
+</div>
+
+  </main>
+
+  <footer class="site-footer">
+    
+    <p>Official Student Election Portal &bull; Nov 9, 2026</p>
+    
+  </footer>
+
+  
+</body>
+</html>

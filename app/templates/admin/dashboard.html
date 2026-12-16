@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Student Election{% endblock %}
+{% block header_title %}Administrator Dashboard{% endblock %}
+
+{% block extra_head %}
+<meta http-equiv="refresh" content="45">
+{% endblock %}
+
+{% block body_attrs %} class="console"{% endblock %}
+
+{% block content %}
+{% set nav_current = "dashboard" %}{% include "admin/_nav.html" %}
+<div class="card status-card">
+  <h2>Live Election Status</h2>
+  <p><small class="text-muted">Updates every 45 seconds and keeps you signed in.</small></p>
+
+  <table class="table-info status-table">
+    <tbody>
+      <tr>
+        <th scope="row">Election Status:</th>
+        <td>
+          {% if election.election_status == 'draft' %}
+            <span class="badge badge-warning">Draft</span>
+          {% elif election.election_status == 'open' %}
+            <span class="badge badge-success">Open</span>
+          {% elif election.election_status == 'closed' %}
+            <span class="badge badge-secondary">Closed</span>
+          {% else %}
+            <span class="badge">{{ election.election_status }}</span>
+          {% endif %}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <table class="table-info stat-table">
+    <tbody>
+      <tr>
+        <th scope="row">Closing time:</th>
+        <td>{{ election.published_closes_at|readable_time if election.published_closes_at else 'Not published yet' }}</td>
+      </tr>
+      <tr>
+        <th scope="row">Voting length:</th>
+        <td>{{ election.published_window_minutes ~ ' minutes' if election.published_window_minutes else 'Not published yet' }}</td>
+      </tr>
+      <tr class="stat-key">
+        <th scope="row">Registered Voters:</th>
+        <td>{{ turnout.registered }}</td>
+      </tr>
+      <tr class="stat-key">
+        <th scope="row">Votes Cast:</th>
+        <td>{{ turnout.voted }}</td>
+      </tr>
+      <tr class="stat-key">
+        <th scope="row">% Who Have Voted:</th>
+        <td><strong>{{ turnout.turnout_percent }}%</strong></td>
+      </tr>
+      <tr>
+        <th scope="row">Voter Roster:</th>
+        <td>{% if election.roster_hash %}<span class="badge badge-success">Frozen</span>{% else %}<span class="badge badge-warning">Not frozen</span>{% endif %}</td>
+      </tr>
+      <tr>
+        <th scope="row">Ballot Status:</th>
+        <td>{% if election.ballot_hash %}<span class="badge badge-success">Frozen</span>{% else %}<span class="badge badge-warning">Not frozen</span>{% endif %}</td>
+      </tr>
+      <tr>
+        <th scope="row">Current Time:</th>
+        <td>{{ turnout.server_time|readable_time }}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Candidate Results</h2>
+  {% include "admin/_candidate_tally.html" %}
+  <p><a href="/admin/results" class="btn btn-primary">Open Results Page</a></p>
+</div>
+
+<div class="card nav-card">
+  <h2>Go to:</h2>
+  <h3 class="nav-group-title">Before voting</h3>
+  <div class="dashboard-links">
+    <a href="/admin/roster" class="btn btn-secondary">Roster</a>
+    <a href="/admin/ballot" class="btn btn-secondary">Ballot</a>
+    <a href="/admin/settings" class="btn btn-secondary">Settings</a>
+  </div>
+  <h3 class="nav-group-title">During voting</h3>
+  <div class="dashboard-links">
+    <a href="/admin/election" class="btn btn-secondary">Voting Controls</a>
+  </div>
+  <h3 class="nav-group-title">Records</h3>
+  <div class="dashboard-links">
+    <a href="/admin/actions" class="btn btn-secondary">Activity Log</a>
+  </div>
+</div>
+
+<div class="card logout-card">
+  <form method="POST" action="/admin/logout">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit" class="btn btn-secondary btn-logout">Log Out</button>
+  </form>
+</div>
+{% endblock %}

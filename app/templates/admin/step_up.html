@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Your Code - Student Election{% endblock %}
+{% block header_title %}Your Code{% endblock %}
+
+{% block body_attrs %} class="entry"{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Type Your Code</h2>
+  <p>This step needs your code. Type the 6-digit code from your authenticator app.</p>
+
+  {% if error_message %}
+  <div class="alert alert-error" role="alert">
+    {{ error_message }}
+  </div>
+  {% endif %}
+
+  <form method="POST" action="/admin/step-up" class="form-standard">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="next" value="{{ next_url }}">
+
+    <div class="form-group">
+      <label for="totp">Authenticator Code (6 digits)</label>
+      <input type="text" id="totp" name="totp" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code" required autofocus>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Continue</button>
+      <a href="{{ next_url or '/admin/' }}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

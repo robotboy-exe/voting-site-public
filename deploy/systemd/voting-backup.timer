@@ -1,0 +1,13 @@
+[Unit]
+Description=Online Student Election Nightly Encrypted Backup Timer
+
+[Timer]
+# Nightly. The dump before election day and the one after close are the nightly runs on either
+# side of those events, or a manual `sudo /opt/voting/scripts/backup.sh`.
+OnCalendar=*-*-* 02:15:00
+AccuracySec=1min
+Persistent=true
+Unit=voting-backup.service
+
+[Install]
+WantedBy=timers.target

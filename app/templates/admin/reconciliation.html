@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Results Check - Student Election{% endblock %}
+{% block header_title %}Results Check After Closing{% endblock %}
+
+{% block body_attrs %} class="console"{% endblock %}
+
+{% block content %}
+{% from "admin/_code_box.html" import code_box %}
+{% set nav_current = "" %}{% include "admin/_nav.html" %}
+{% if success_message %}
+<div class="alert alert-success" role="alert">
+  {{ success_message }}
+  {% if certified %}
+  <p>Fingerprint of the saved tally: <code>{{ certified.tally_hash }}</code></p>
+  <p>Fingerprint of the saved checks: <code>{{ certified.reconciliation_hash }}</code></p>
+  {% endif %}
+</div>
+{% endif %}
+{% if error_message %}
+<div class="alert alert-error" role="alert">{{ error_message }}</div>
+{% endif %}
+
+{% if not recon %}
+<div class="card">
+  <p class="text-muted">{{ message or "The results check is not available." }}</p>
+  <a href="/admin/results" class="btn btn-secondary">Back to Results</a>
+</div>
+{% else %}
+<div class="card">
+  <h2>Review Summary</h2>
+  <p>This page shows only totals, checks and fingerprints. It never shows who voted, how anyone voted, or any name.</p>
+  {% if recon.discrepancy_count == 0 %}
+  <p><span class="badge badge-success">All checks passed</span></p>
+  {% else %}
+  <p><span class="badge badge-warning">{{ recon.discrepancy_count }} check(s) found a problem</span></p>
+  {% endif %}
+  <table class="table-info">
+    <thead><tr><th scope="col">Check</th><th scope="col">Result</th></tr></thead>
+    <tbody>
+      {% for label, ok in checks %}
+      <tr>
+        <td>{{ label }}</td>
+        <td>{% if ok %}<span class="badge badge-success">Pass</span>{% else %}<span class="badge badge-warning">Problem</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Counts</h2>
+  <table class="table-info">
+    <tbody>
+      <tr><th scope="row">Registered Voters:</th><td>{{ recon.registered }}</td></tr>
+      <tr><th scope="row">Voters when the roster was frozen:</th><td>{{ recon.initial_voter_count }}</td></tr>
+      <tr><th scope="row">Added After Freeze:</th><td>{{ recon.post_freeze_additions_count }}</td></tr>
+      <tr><th scope="row">Voters Who Voted:</th><td>{{ recon.voted }}</td></tr>
+      <tr><th scope="row">Duplicate Votes Found:</th><td>{{ recon.duplicate_ballot_rows_found }}</td></tr>
+    </tbody>
+  </table>
+  <h3>Votes Recorded per Position</h3>
+  <table class="table-info">
+    <thead><tr><th scope="col">Position</th><th scope="col">Votes Recorded</th><th scope="col">Matches Voters Who Voted</th></tr></thead>
+    <tbody>
+      {% for p in recon.positions %}
+      <tr>
+        <td>{{ p.title }}</td>
+        <td>{{ p.ballot_rows }}</td>
+        <td>{{ "Yes" if p.equals_voted else "No" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Administrator Activity</h2>
+  {% from "admin/_action_labels.html" import action_label %}
+  <table class="table-info">
+    <tbody>
+      <tr><th scope="row">Sign-ins:</th><td>{{ recon.admin_access.sessions_started }}</td></tr>
+      <tr><th scope="row">Sign-ins That Used a Fresh Code:</th><td>{{ recon.admin_access.step_up_sessions }}</td></tr>
+      <tr><th scope="row">Actions Recorded:</th><td>{{ recon.admin_actions_count }}</td></tr>
+      {% for actor, n in recon.admin_access.actions_by_actor.items()|sort %}
+      <tr><th scope="row">Actions by {{ actor }}:</th><td>{{ n }}</td></tr>
+      {% endfor %}
+      {% for action, n in recon.admin_access.actions_by_type.items()|sort %}
+      <tr><th scope="row">{{ action_label(action) }}:</th><td>{{ n }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Published Fingerprints</h2>
+  <p class="text-muted">A fingerprint is a short code that changes if anything in the list changes. The public verification page shows the same fingerprints, named "hashes".</p>
+  <table class="table-info">
+    <tbody>
+      <tr><th scope="row">Roster fingerprint (roster hash):</th><td><code>{{ recon.roster_hash or 'None' }}</code></td></tr>
+      <tr><th scope="row">Ballot fingerprint (ballot hash):</th><td><code>{{ recon.ballot_hash or 'None' }}</code></td></tr>
+      <tr><th scope="row">Late additions fingerprint (roster additions hash):</th><td><code>{{ recon.roster_additions_hash or 'None' }}</code></td></tr>
+    </tbody>
+  </table>
+  <p><a href="/admin/reconciliation/addendum" class="btn btn-secondary">Late Additions List</a></p>
+</div>
+
+<div class="card">
+  <h2>Certify Results</h2>
+  <p>Certifying saves a permanent copy of the final tally and these checks, with no names. It records that you reviewed them
+    ({% if recon.discrepancy_count == 0 %}all checks passed{% else %}{{ recon.discrepancy_count }} problem(s) listed by name{% endif %}).
+    You cannot undo this.</p>
+  <form method="POST" action="/admin/results/certify">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="form-group checkbox-group">
+      <label>
+        <input type="checkbox" name="confirm_certify" value="yes" required>
+        I have reviewed the checks above and confirm them.
+      </label>
+    </div>
+    {{ code_box("certify-totp", code_message, code_message) }}
+    <button type="submit" class="btn btn-primary">Certify Results</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="card">
+  <a href="/admin/results" class="btn btn-secondary">Back to Results</a>
+  <a href="/admin/" class="btn btn-secondary">Dashboard</a>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+[Unit]
+Description=Online Student Election Scheduled Close Timer
+
+[Timer]
+# Once a minute. The timer carries no knowledge of T: close_election refuses before
+# closes_at + the frozen session_minutes window on the database clock, closes exactly once, and returns
+# already_closed afterwards.
+OnCalendar=*-*-* *:*:00
+# Do not let the default accuracy window drift a run up to a minute late.
+AccuracySec=1s
+Unit=voting-close.service
+# A slot missed while the host was down is retried by the next minute's run, so there is
+# no catch-up burst to replay on boot.
+Persistent=false
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,31 @@
+{# Count-only candidate totals with optional same-origin pictures (T226). `results` comes from
+   _admin_results_view; never a voter identity, ballot row, percentage per candidate or Abstain. #}
+{% if results.phase == 'live' %}
+<p><span class="badge badge-success">Live tally</span>
+  <small class="text-muted">Counts only. Only administrators see this while voting is open.</small></p>
+{% elif results.phase == 'final' %}
+<p><span class="badge badge-secondary">Final tally</span>
+  <small class="text-muted">Polls are closed.</small></p>
+{% else %}
+<p class="text-muted">{{ results.message }}</p>
+{% endif %}
+
+{% for pos in results.positions %}
+<div class="position-card">
+  <h3>{{ pos.title }}</h3>
+  {% if pos.choices|length == 1 %}
+  <p class="text-muted">Elected unopposed.</p>
+  {% endif %}
+  <ul class="result-list">
+    {% for c in pos.choices %}
+    <li class="result-item">
+      {% if c.image %}
+      <img class="candidate-img" src="{{ c.image.url }}" width="{{ c.image.width }}" height="{{ c.image.height }}" alt="Photo of {{ c.label }}" loading="lazy" decoding="async">
+      {% endif %}
+      <span class="choice-text">{{ c.label }}</span>
+      <strong class="result-votes">{{ c.votes }}</strong>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endfor %}

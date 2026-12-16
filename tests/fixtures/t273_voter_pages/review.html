@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Check Your Choices &bull; Student Election</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png">
+  <link rel="stylesheet" href="/static/app.css">
+  
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-title">
+      <img class="site-logo" src="/static/header-logo.png" alt="" width="40" height="40">
+      <span>Student Election</span>
+    </div>
+  </header>
+
+  <main class="main-content">
+    
+
+<div class="voter-identity">
+  <p class="voter-identity-text">Voting as <strong>Synthetic Voter</strong></p>
+  <form method="POST" action="/logout" class="voter-identity-logout">
+    <input type="hidden" name="csrf_token" value="CSRF-FIXED-TOKEN">
+    <button type="submit" class="btn btn-secondary btn-sm">Log out</button>
+  </form>
+</div>
+
+<form id="ballot-form" method="POST" action="/vote">
+  <input type="hidden" name="csrf_token" value="CSRF-FIXED-TOKEN">
+  
+  <input type="hidden" name="choice_p-1" value="c-1">
+  
+  <input type="hidden" name="choice_p-2" value="c-3">
+  
+  <input type="hidden" name="choice_p-3" value="c-5">
+  
+
+  <div class="card">
+    <h2>Check Your Choices</h2>
+    <p class="text-muted">Check your choices. Once sent, your vote cannot be changed.</p>
+
+    <ul class="review-list">
+      
+      <li class="review-item">
+        
+        <img class="candidate-img" src="/static/candidates/a.webp" width="400" height="400" alt="Photo of Candidate A" loading="lazy" decoding="async">
+        
+        <strong>President: </strong><span>Candidate A</span><button type="submit" class="btn btn-secondary btn-sm review-change" formaction="/review#screen-1" name="edit" value="1">Change</button>
+      </li>
+      
+      <li class="review-item">
+        
+        <strong>Vice President: </strong><span>Candidate C</span><span class="unopposed-mark"> (Unopposed)</span><button type="submit" class="btn btn-secondary btn-sm review-change" formaction="/review#screen-2" name="edit" value="1">Change</button>
+      </li>
+      
+      <li class="review-item">
+        
+        <img class="candidate-img" src="/static/candidates/e.webp" width="400" height="400" alt="Photo of Candidate E" loading="lazy" decoding="async">
+        
+        <strong>General Secretary: </strong><span>Candidate E</span><button type="submit" class="btn btn-secondary btn-sm review-change" formaction="/review#screen-2" name="edit" value="1">Change</button>
+      </li>
+      
+    </ul>
+
+    <div class="review-actions">
+      <button type="submit" class="btn">Confirm &amp; Send Vote</button>
+      <button type="submit" class="btn btn-secondary" formaction="/review" name="edit" value="1">Change Choices</button>
+    </div>
+  </div>
+</form>
+
+  </main>
+
+  <footer class="site-footer">
+    
+    <p>Official Student Election Portal &bull; Nov 9, 2026</p>
+    
+  </footer>
+
+  
+</body>
+</html>

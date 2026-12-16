@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+
+{% block title %}Voting Controls - Student Election{% endblock %}
+{% block header_title %}Voting Controls{% endblock %}
+
+{% block body_attrs %} class="console"{% endblock %}
+
+{% block content %}
+{% from "admin/_code_box.html" import code_box %}
+{% set typed = typed or {} %}
+{% set nav_current = "lifecycle" %}{% include "admin/_nav.html" %}
+<div class="card">
+  <h2>Where things stand</h2>
+
+  {% if success_message %}
+  <div class="alert alert-success" role="alert">
+    {{ success_message }}
+  </div>
+  {% endif %}
+
+  {% if error_message %}
+  <div class="alert alert-error" role="alert">
+    {{ error_message }}
+  </div>
+  {% endif %}
+
+  <table class="table-info">
+    <tbody>
+      <tr>
+        <th scope="row">Election Status:</th>
+        <td>
+          {% if election.election_status == 'draft' %}
+            <span class="badge badge-warning">Draft</span>
+          {% elif election.election_status == 'open' %}
+            <span class="badge badge-success">Open</span>
+          {% elif election.election_status == 'closed' %}
+            <span class="badge badge-secondary">Closed</span>
+          {% else %}
+            <span class="badge">{{ election.election_status }}</span>
+          {% endif %}
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">Roster:</th>
+        <td>{% if election.roster_frozen %}<span class="badge badge-success">Frozen</span>{% else %}<span class="badge badge-warning">Not frozen</span>{% endif %}</td>
+      </tr>
+      <tr>
+        <th scope="row">Ballot Status:</th>
+        <td>{% if election.ballot_frozen %}<span class="badge badge-success">Frozen</span>{% else %}<span class="badge badge-warning">Not frozen</span>{% endif %}</td>
+      </tr>
+      <tr>
+        <th scope="row">Scheduled Opening:</th>
+        <td>{{ election.scheduled_opens_at|readable_time }} <small>(election time)</small></td>
+      </tr>
+      <tr>
+        <th scope="row">Actual Opening:</th>
+        <td>{{ election.opens_at|readable_time if election.opens_at else 'Set when voting opens' }}</td>
+      </tr>
+      <tr>
+        <th scope="row">Planned length:</th>
+        <td>
+          {{ election.window_minutes }} minutes
+          <em>(Set before opening. Afterwards you can only extend it.)</em>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">Time Per Voter:</th>
+        <td>
+          {{ election.session_minutes }} minutes
+          <em>(Set on the <a href="/admin/settings">settings page</a> before opening.)</em>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">Closes by itself:</th>
+        <td>
+          {{ election.automatic_close_at|readable_time if election.automatic_close_at else 'Set when voting opens' }}
+          {% if election.automatic_close_at %}<small>(election time)</small>{% endif %}
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">Closing time:</th>
+        <td>{{ election.published_closes_at|readable_time if election.published_closes_at else 'Set when voting opens' }}</td>
+      </tr>
+      <tr>
+        <th scope="row">Voting length:</th>
+        <td>{{ election.published_window_minutes ~ ' minutes' if election.published_window_minutes else 'Set when voting opens' }}</td>
+      </tr>
+      <tr>
+        <th scope="row">Current Time:</th>
+        <td>{{ election.server_time|readable_time }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <details class="detail-collapsible">
+    <summary>More details</summary>
+    <table class="table-info">
+      <tbody>
+        <tr>
+          <th scope="row">Extra Time After Closing:</th>
+          <td>
+            {{ election.grace_minutes }} minutes
+            <em>(Always the same as Time Per Voter. You cannot set it.)</em>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </details>
+</div>
+
+{% if election.election_status == 'draft' %}
+<div class="card">
+  <h2>Schedule Election Opening</h2>
+  <p>Pick the earliest time you may open the election, and how long voting lasts. Nothing opens by itself.</p>
+  <details class="detail-collapsible">
+    <summary>More details</summary>
+    <p class="text-muted">You cannot open the election before this time. When you open it, voting starts and runs for the full length you set. The closing time is then made public. A voter still voting at the closing time gets up to {{ election.session_minutes }} more minutes. Then the election closes. Only an extension can move the closing time later.</p>
+  </details>
+
+  <form method="POST" action="/admin/election/schedule" class="form-standard">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="form-group">
+      {#- T275: native date and time picker. The value is the same local time the page showed before, in the
+          picker's format; seconds are kept (with step="1") only when the stored time has them. -#}
+      {% set opens_local = (election.scheduled_opens_at|election_local_time).replace(' ', 'T') %}
+      {% if opens_local.endswith(':00') %}{% set opens_local = opens_local[:16] %}{% endif %}
+      {#- T295: after a refusal for the code, the picker shows what was typed, not the stored time. -#}
+      {% if 'scheduled_opens_at' in typed %}{% set opens_local = typed.scheduled_opens_at %}{% endif %}
+      <label for="scheduled_opens_at">Opening time (election time)</label>
+      <input type="datetime-local" id="scheduled_opens_at" name="scheduled_opens_at" value="{{ opens_local }}"{% if opens_local|length > 16 %} step="1"{% endif %} required>
+      <small class="text-muted">Times are in the election's local time.</small>
+    </div>
+
+    <div class="form-group">
+      <label for="window_minutes">Voting length (minutes)</label>
+      <input type="number" id="window_minutes" name="window_minutes" value="{{ typed.window_minutes if 'window_minutes' in typed else election.window_minutes }}" min="1" max="1440" required>
+    </div>
+
+    {{ code_box("schedule-totp", code_form == "schedule", code_message) }}
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Save Schedule</button>
+    </div>
+  </form>
+</div>
+
+<div class="card card-warning danger-zone">
+  <h2>Open Election</h2>
+  <div class="warning-box">
+    <strong>You cannot undo this.</strong>
+    <p>Opening the election:</p>
+    <ul>
+      <li>Voting starts. Voters can log in and vote straight away.</li>
+      <li>It is refused before the scheduled time.</li>
+      <li>Voting lasts {{ election.window_minutes }} minutes from now.</li>
+      <li>Settings and both lengths are fixed. Only the voting length can still be extended.</li>
+      <li>The public verification page shows the closing time, the voting length and the ballot fingerprint.</li>
+      <li>It works only once the roster and ballot are both frozen.</li>
+    </ul>
+  </div>
+
+  <form method="POST" action="/admin/election/open" class="form-standard">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="form-group checkbox-group">
+      <label>
+        <input type="checkbox" name="confirm_open" value="yes" required>
+        I understand, and I want to open the election now.
+      </label>
+    </div>
+
+    {{ code_box("open-totp", code_form == "open", code_message) }}
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-danger">Open Election Now</button>
+    </div>
+  </form>
+</div>
+{% endif %}
+
+{% if election.election_status == 'open' %}
+<div class="card">
+  <h2>Extend Voting Time</h2>
+  <p>Extend only before the closing time passes, and only to a later time. Give a reason.</p>
+
+  <form method="POST" action="/admin/election/extend" class="form-standard">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="form-group">
+      <label for="new_closes_at">New closing time (election time, typed like 2026-11-09 18:00:00)</label>
+      <input type="text" id="new_closes_at" name="new_closes_at" value="{{ typed.new_closes_at or '' }}" placeholder="e.g. 2026-11-09 18:00:00" required>
+    </div>
+
+    <div class="form-group">
+      <label for="reason">Reason for extending</label>
+      <input type="text" id="reason" name="reason" value="{{ typed.extend_reason or '' }}" placeholder="e.g. Network outage on campus between 11:00 and 12:00" required>
+    </div>
+
+    {{ code_box("extend-totp", code_form == "extend", code_message) }}
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Extend Voting Time</button>
+    </div>
+  </form>
+</div>
+
+<div class="card card-warning">
+  <h2>Close the Election If It Did Not Close by Itself</h2>
+  <p>This cannot end voting early. The election closes by itself. Press this only if it did not. It works only after the "Closes by itself" time above. You cannot undo it.</p>
+
+  <form method="POST" action="/admin/election/close" class="form-standard">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="form-group">
+      <label for="close_reason">Reason for closing</label>
+      <input type="text" id="close_reason" name="reason" value="{{ typed.close_reason or '' }}" placeholder="e.g. The automatic close did not run" required>
+    </div>
+
+    {{ code_box("close-totp", code_form == "close", code_message) }}
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-danger">Close Election</button>
+    </div>
+  </form>
+</div>
+{% endif %}
+
+<div class="card-footer-nav">
+  <a href="/admin/" class="btn btn-secondary">&larr; Back to Dashboard</a>
+  <a href="/admin/settings" class="btn btn-secondary">Go to Settings &rarr;</a>
+</div>
+{% endblock %}

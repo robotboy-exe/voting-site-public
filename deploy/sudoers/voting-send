@@ -1,0 +1,4 @@
+# /etc/sudoers.d/voting-send
+# Grants the voting service account NOPASSWD permission only for root execution
+# of the single resolved absolute systemctl path with exact --no-block start voting-send.service arguments.
+voting ALL=(root) NOPASSWD: /usr/bin/systemctl --no-block start voting-send.service

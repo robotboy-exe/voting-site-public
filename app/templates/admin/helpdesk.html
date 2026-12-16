@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Help Desk - Student Election{% endblock %}
+{% block header_title %}Help Desk Code Issuance{% endblock %}
+
+{% block body_attrs %} class="console"{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Help Desk Code Generation</h2>
+  <p>Issue a one-time voting code for an eligible registered voter.{% if helpdesk_code_minutes %} The code is valid for {{ helpdesk_code_minutes }} minutes.{% endif %}</p>
+
+  {% if success_message %}
+  <div class="alert alert-success" role="alert">
+    {{ success_message }}
+  </div>
+  {% endif %}
+
+  {% if issued_code %}
+  <div class="card card-warning card-helpdesk-code">
+    <h3>One-Time Plaintext Voting Code</h3>
+    <div class="code-display-large">
+      {{ formatted_code }}
+    </div>
+    {% if official_url %}
+    <p><strong>Official Voting URL:</strong> <code>{{ official_url }}</code></p>
+    {% endif %}
+    <div class="warning-box mt-1">
+      <strong>OFFICIAL SITE ONLY:</strong>
+      <p>Enter this code only on the official voting site. Never enter it through a link sent by email or message.</p>
+    </div>
+    <div class="warning-box mt-1">
+      <strong>PAPER REGISTER REQUIREMENT:</strong>
+      <p>Immediately record this issuance in the signed physical paper register with two electoral officials and a candidate agent present.</p>
+      <p><em>This code is shown only once and will expire at {{ expires_at|readable_time }}. It is not stored in plaintext anywhere in the system.</em></p>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if error_message %}
+  <div class="alert alert-error" role="alert">
+    {{ error_message }}
+  </div>
+  {% endif %}
+
+  <form method="POST" action="/admin/codes/helpdesk" class="form-standard">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="form-group">
+      <label for="matric_number">Voter Matric Number</label>
+      <input type="text" id="matric_number" name="matric_number" placeholder="e.g. RUN/2026/0001" required autofocus>
+      <small class="text-muted">The voter's matric number is normalized and verified internally. Zero email edits are performed.</small>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Generate Help Desk Code</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Void Voting Code</h2>
+  <p>Void a specific active code for a documented reason before help-desk replacement or resend.</p>
+
+  <form method="POST" action="/admin/codes/void" class="form-standard">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="form-group">
+      <label for="code_id">Code UUID</label>
+      <input type="text" id="code_id" name="code_id" placeholder="e.g. a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11" required>
+    </div>
+
+    <div class="form-group">
+      <label for="void_reason">Reason for Voiding</label>
+      <input type="text" id="void_reason" name="reason" placeholder="e.g. Voter reported compromised code" required>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-danger">Void Code</button>
+    </div>
+  </form>
+</div>
+
+<div class="card-footer-nav">
+  <a href="/admin/" class="btn btn-secondary">&larr; Back to Dashboard</a>
+</div>
+{% endblock %}

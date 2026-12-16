@@ -1,0 +1,28 @@
+[
+  {
+    "title": "President",
+    "display_order": 1,
+    "choices": [
+      {"label": "Alice Johnson", "display_order": 1},
+      {"label": "Bob Smith", "display_order": 2}
+    ]
+  },
+  {
+    "title": "Vice President",
+    "display_order": 2,
+    "group": 1,
+    "choices": [
+      {"label": "Carol Danvers", "display_order": 1},
+      {"label": "David Miller", "display_order": 2}
+    ]
+  },
+  {
+    "title": "General Secretary",
+    "display_order": 3,
+    "group": 1,
+    "choices": [
+      {"label": "Eva Green", "display_order": 1},
+      {"label": "Frank Castle", "display_order": 2}
+    ]
+  }
+]

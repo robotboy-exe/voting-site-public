@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administrator Login - Student Election</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png">
+  <link rel="stylesheet" href="/static/app.css">
+  
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-title">
+      <img class="site-logo" src="/static/header-logo.png" alt="" width="40" height="40">
+      <span>Administrator Login</span>
+    </div>
+  </header>
+
+  <main class="main-content">
+    
+<div class="card">
+  <h2>Administrator Login</h2>
+  <p>Type your password and the code from your authenticator app.</p>
+
+  
+
+  <form method="POST" action="/admin/login" class="form-standard">
+    <input type="hidden" name="csrf_token" value="CSRF-FIXED-TOKEN">
+
+    <div class="form-group">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" required autofocus>
+    </div>
+
+    <div class="form-group">
+      <label for="totp">Authenticator Code (6 digits)</label>
+      <input type="text" id="totp" name="totp" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code" required>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Log In</button>
+    </div>
+  </form>
+</div>
+
+  </main>
+
+  <footer class="site-footer">
+    
+    <p>Official Student Election Portal &bull; Nov 9, 2026</p>
+    
+  </footer>
+
+  
+</body>
+</html>

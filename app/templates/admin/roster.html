@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}Roster - Student Election{% endblock %}
+{% block header_title %}Roster{% endblock %}
+
+{% block body_attrs %} class="console"{% endblock %}
+
+{% block content %}
+{% from "admin/_code_box.html" import code_box %}
+{% set typed = typed or {} %}
+{% set nav_current = "roster" %}{% include "admin/_nav.html" %}
+<div class="card">
+  <h2>Voter Roster Overview</h2>
+
+  {% if success_message %}
+  <div class="alert alert-success" role="alert">
+    {{ success_message }}
+  </div>
+  {% endif %}
+
+  {% if error_message %}
+  <div class="alert alert-error" role="alert">
+    {{ error_message }}
+  </div>
+  {% endif %}
+
+  {% if conflicts %}
+  <div class="alert alert-error" role="alert">
+    <h3>Import stopped: repeated matric numbers</h3>
+    <p>Nothing was imported. These {{ conflicts|length }} matric number(s) are already on the roster or appear twice in the file:</p>
+    <ul>
+      {% for conflict in conflicts %}
+      <li><code>{{ conflict }}</code></li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <table class="table-info">
+    <tbody>
+      <tr>
+        <th scope="row">Roster Status:</th>
+        <td>
+          {% if election.roster_frozen %}
+            <span class="badge badge-success">Frozen</span> No more file imports.
+          {% else %}
+            <span class="badge badge-warning">Not frozen</span>
+          {% endif %}
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">Initial Voters:</th>
+        <td>{{ election.initial_voter_count if election.initial_voter_count is not none else 'Not frozen yet' }}</td>
+      </tr>
+      <tr>
+        <th scope="row">Voters Now:</th>
+        <td>{{ election.voter_count if election.voter_count is not none else 'Not frozen yet' }}</td>
+      </tr>
+      <tr>
+        <th scope="row">Added After Freeze:</th>
+        <td>{{ election.post_freeze_additions_count }}</td>
+      </tr>
+    </tbody>
+  </table>
+  {% if election.roster_frozen %}
+  <details class="detail-collapsible">
+    <summary>More details</summary>
+    <table class="table-info">
+      <tbody>
+        <tr>
+          <th scope="row">Roster fingerprint (roster hash):</th>
+          <td><code>{{ election.roster_hash }}</code></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="text-muted">A fingerprint of the frozen roster. The public verification page shows the same value.</p>
+  </details>
+  {% endif %}
+</div>
+
+{% if not election.roster_frozen %}
+<div class="card">
+  <h2>Import Roster (CSV File)</h2>
+  <p>Upload a CSV file with two columns: matric number and name.</p>
+  <details class="detail-collapsible">
+    <summary>More details</summary>
+    <p class="text-muted">Save as UTF-8 text. The first line must be exactly <code>matric_number,name</code>. Every name is required. A voter sees only their own name, on their ballot, review and confirmation pages. Names are deleted when the dispute period ends.</p>
+  </details>
+  <p><a href="/admin/roster/template.csv" class="btn btn-secondary btn-sm">Download CSV Template</a></p>
+
+  <form method="POST" action="/admin/roster" enctype="multipart/form-data" class="form-standard">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="action" value="import">
+
+    <div class="form-group">
+      <label for="roster_file">Roster CSV File (Max 2MB)</label>
+      <input type="file" id="roster_file" name="roster_file" accept=".csv,text/csv" required>
+    </div>
+
+    {{ code_box("import-totp", code_form == "import", code_message) }}
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Import Roster</button>
+    </div>
+  </form>
+</div>
+
+<div class="card card-warning danger-zone">
+  <h2>Freeze Roster</h2>
+  <div class="warning-box">
+    <strong>You cannot undo this.</strong>
+    <p>Freezing the roster:</p>
+    <ul>
+      <li>No more file imports.</li>
+      <li>The public sees the voter count and a fingerprint.</li>
+      <li>Then you can add voters only one at a time, with an approval reference.</li>
+      <li>You can edit the ballot until you freeze it.</li>
+    </ul>
+  </div>
+
+  <form method="POST" action="/admin/roster/freeze" class="form-standard">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    
+    <div class="form-group checkbox-group">
+      <label>
+        <input type="checkbox" name="confirm_freeze" value="yes" required>
+        I understand, and I want to freeze the roster.
+      </label>
+    </div>
+
+    {{ code_box("freeze-totp", code_form == "freeze", code_message) }}
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-danger">Freeze Roster Now</button>
+    </div>
+  </form>
+</div>
+{% else %}
+<div class="card">
+  <h2>Add One Voter</h2>
+  <p>Add a student left off the list. Allowed until the election closes.</p>
+
+  <div class="warning-box">
+    <strong>You cannot undo this.</strong>
+    <p>The student stays on the roster for good. The voter count goes up by one. The activity log records it.</p>
+  </div>
+  <details class="detail-collapsible">
+    <summary>More details</summary>
+    <p class="text-muted">The chairman reviews each addition and its approval reference on the late additions list after the election closes.</p>
+  </details>
+
+  <form method="POST" action="/admin/roster/add-voter" class="form-standard">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="form-group">
+      <label for="matric_number">Matric Number</label>
+      <input type="text" id="matric_number" name="matric_number" value="{{ typed.matric_number or '' }}" placeholder="e.g. RUN/2026/1234" required>
+    </div>
+
+    <div class="form-group">
+      <label for="name">Full Name (as on the registry list)</label>
+      <input type="text" id="name" name="name" value="{{ typed.name or '' }}" maxlength="200" autocomplete="off" required>
+    </div>
+
+    <div class="form-group">
+      <label for="authorization_reference">Approval Reference</label>
+      <input type="text" id="authorization_reference" name="authorization_reference" value="{{ typed.authorization_reference or '' }}" placeholder="e.g. Senate clearance letter ref #2026-A12" required>
+      <small class="text-muted">The number or title of the registry or chairman letter that approved adding this student.</small>
+    </div>
+
+    <div class="form-group checkbox-group">
+      <label>
+        <input type="checkbox" name="confirm_add" value="yes" required>
+        I confirm this addition is officially approved.
+      </label>
+    </div>
+
+    {{ code_box("add-totp", code_form == "add", code_message) }}
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Add Voter</button>
+    </div>
+  </form>
+</div>
+{% endif %}
+
+<div class="card-footer-nav">
+  <a href="/admin/" class="btn btn-secondary">&larr; Back to Dashboard</a>
+  <a href="/admin/ballot" class="btn btn-secondary">Go to Ballot &rarr;</a>
+</div>
+{% endblock %}

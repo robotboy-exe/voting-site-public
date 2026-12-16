@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Ballot &bull; {{ election_title }}{% endblock %}
+{% block header_title %}{{ election_title }}{% endblock %}
+{% block extra_head %}<script src="/static/ballot-init.js"></script>{% endblock %}
+
+{% block content %}
+{% include "voter/_identity.html" %}
+{%- if session_expires_at %}
+<div id="voting-timer" class="voting-timer" data-expires-at="{{ session_expires_at }}" data-server-now="{{ server_now }}" role="timer">
+  <span class="voting-timer-text">Time left: <span id="voting-timer-remaining">--:--</span></span>
+  <span id="voting-timer-warning" class="voting-timer-warning hidden" role="alert">About 2 minutes left. Send your vote.</span>
+</div>
+{% endif %}
+
+{#- T241: every position stays in this one form, page and DOM. Screens only group the cards; with
+    JavaScript review.js shows one screen at a time, without it every position is visible and the
+    Review button posts to /review. autocomplete="off" stops the browser restoring stale picks. -#}
+<form id="ballot-form" method="POST" action="/vote" autocomplete="off" data-start-screen="{{ start_screen or 1 }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+  <!-- Ballot Section (selection form) -->
+  <div id="ballot-section">
+    {% if screens|length > 1 %}
+    <nav id="screen-progress" class="screen-progress hidden" aria-label="Ballot progress">
+      <ol class="screen-progress-list">
+        {% for screen in screens %}
+        <li class="screen-seg" data-seg="{{ loop.index }}">
+          <button type="button" class="screen-seg-btn" data-seg-button="{{ loop.index }}" disabled>
+            <span class="screen-seg-check" aria-hidden="true">&#10003;</span>
+            <span class="visually-hidden">{% for p in screen %}{{ p.title }}{% if not loop.last %}, {% endif %}{% endfor %}: </span>
+            <span class="visually-hidden screen-seg-status">later</span>
+          </button>
+        </li>
+        {% endfor %}
+      </ol>
+    </nav>
+    {% endif %}
+
+    {% for screen in screens %}
+    {% set screen_no = loop.index %}
+    <section class="ballot-screen" id="screen-{{ screen_no }}" data-screen="{{ screen_no }}" tabindex="-1"
+             aria-label="{% for p in screen %}{{ p.title }}{% if not loop.last %}, {% endif %}{% endfor %}">
+      {% for pos in screen %}
+      <div class="card position-card" data-position-id="{{ pos.id }}" data-position-title="{{ pos.title }}"{% if pos.unopposed %} data-unopposed="true"{% endif %}>
+        <h2>{{ pos.title }}</h2>
+        {% if pos.unopposed %}
+        <p class="unopposed-note" id="unopposed-{{ pos.id }}"><strong>Unopposed.</strong> Only one candidate is running. This choice is set and cannot be changed.</p>
+        {% else %}
+        <p class="text-muted">Choose one candidate.</p>
+        {% endif %}
+
+        {% if error_message and submitted_choices is not none and pos.id not in submitted_choices and not pos.unopposed %}
+        <div id="error-{{ pos.id }}" class="alert alert-error" role="alert">
+          Choose a candidate for {{ pos.title }}.
+        </div>
+        {% endif %}
+
+        <div class="choice-list">
+          {% for c in pos.choices %}
+          {% if pos.unopposed %}
+          <label class="choice-label choice-locked">
+            <input type="radio" value="{{ c.id }}" checked disabled aria-describedby="unopposed-{{ pos.id }}">
+            <input type="hidden" name="choice_{{ pos.id }}" value="{{ c.id }}">
+            {% if c.image %}
+            <img class="candidate-img" src="{{ c.image.url }}" width="{{ c.image.width }}" height="{{ c.image.height }}" alt="Photo of {{ c.label }}" loading="lazy" decoding="async">
+            {% endif %}
+            <span class="choice-text">{{ c.label }}</span>
+          </label>
+          {% else %}
+          <label class="choice-label">
+            <input type="radio" name="choice_{{ pos.id }}" value="{{ c.id }}"
+                   {% if submitted_choices and submitted_choices.get(pos.id) == c.id %}checked{% endif %}
+                   {% if error_message and submitted_choices is not none and pos.id not in submitted_choices %}aria-describedby="error-{{ pos.id }}" aria-invalid="true"{% endif %}>
+            {% if c.image %}
+            <img class="candidate-img" src="{{ c.image.url }}" width="{{ c.image.width }}" height="{{ c.image.height }}" alt="Photo of {{ c.label }}" loading="lazy" decoding="async">
+            {% endif %}
+            <span class="choice-text">{{ c.label }}</span>
+          </label>
+          {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </section>
+    {% endfor %}
+
+    <p id="screen-hint" class="screen-hint hidden" role="status" aria-live="polite"></p>
+
+    <div class="card">
+      <div id="ballot-error" class="alert alert-error {% if not error_message %}hidden{% endif %}" role="alert">
+        {{ error_message or '' }}
+      </div>
+      <div class="screen-actions">
+        <button type="button" id="btn-prev" class="btn btn-secondary hidden">Previous</button>
+        <button type="button" id="btn-next" class="btn hidden" disabled>Next</button>
+        <!-- Mandatory review: with JavaScript this is shown on the page once every screen is
+             complete; without it the form posts to /review. There is no submit control that
+             skips the review. -->
+        <button type="submit" id="btn-review" class="btn" formaction="/review">Check Choices</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Review Section (hidden by default, revealed client-side) -->
+  <div id="review-section" class="hidden">
+    <div class="card">
+      <h2>Check Your Choices</h2>
+      <p class="text-muted">Check your choices. Once sent, your vote cannot be changed.</p>
+
+      <ul id="review-list" class="review-list">
+        <!-- Injected via review.js -->
+      </ul>
+
+      <div class="review-actions">
+        <button type="submit" id="btn-submit" class="btn">Confirm &amp; Send Vote</button>
+        <button type="button" id="btn-edit" class="btn btn-secondary">Change Choices</button>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/ballot-timer.js"></script>
+<script src="/static/review.js"></script>
+{% endblock %}

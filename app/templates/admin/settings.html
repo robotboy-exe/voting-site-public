@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - Student Election{% endblock %}
+{% block header_title %}Settings{% endblock %}
+
+{% block body_attrs %} class="console"{% endblock %}
+
+{% block content %}
+{% from "admin/_code_box.html" import code_box %}
+{% set nav_current = "settings" %}{% include "admin/_nav.html" %}
+<div class="card">
+  <h2>Current Settings</h2>
+
+  {% if success_message %}
+  <div class="alert alert-success" role="alert">
+    {{ success_message }}
+  </div>
+  {% endif %}
+
+  {% if error_message %}
+  <div class="alert alert-error" role="alert">
+    {{ error_message }}
+  </div>
+  {% endif %}
+
+  <table class="table-info">
+    <tbody>
+      <tr>
+        <th scope="row">Election Status:</th>
+        <td>
+          {% if election.election_status == 'draft' %}
+            <span class="badge badge-warning">Draft</span> Settings can still be changed.
+          {% elif election.election_status == 'open' %}
+            <span class="badge badge-success">Open</span> Settings are fixed.
+          {% elif election.election_status == 'closed' %}
+            <span class="badge badge-secondary">Closed</span> Settings are fixed.
+          {% else %}
+            <span class="badge">{{ election.election_status }}</span> Settings are fixed.
+          {% endif %}
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">Voting length (minutes):</th>
+        <td>
+          {{ election.window_minutes }} minutes
+          <em>(Change it under <a href="/admin/election">Voting Controls</a>.)</em>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">Time Per Voter:</th>
+        <td>{{ election.session_minutes }} minutes <em>(Change it below.)</em></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <details class="detail-collapsible">
+    <summary>More details</summary>
+    <table class="table-info">
+      <tbody>
+        <tr>
+          <th scope="row">Extra Time After Closing:</th>
+          <td>{{ election.grace_minutes }} minutes <em>(Always the same as Time Per Voter. You cannot set it.)</em></td>
+        </tr>
+      </tbody>
+    </table>
+  </details>
+</div>
+
+{% if election.election_status == 'draft' %}
+<div class="card">
+  <h2>Change the Settings</h2>
+  <p>These settings are fixed once the election opens.</p>
+
+  <form method="POST" action="/admin/settings" class="form-standard">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="form-group">
+      <label for="session_minutes">Time Per Voter (Minutes)</label>
+      <input type="number" id="session_minutes" name="session_minutes" value="{{ current_settings.session_minutes }}" min="1" max="1440" required>
+      <small class="text-muted">Default: 20 minutes.</small>
+    </div>
+
+    <div class="form-group">
+      <label>Extra Time After Closing (same as Time Per Voter)</label>
+      <p class="text-muted">
+        Always the same as Time Per Voter (now {{ current_settings.session_minutes }} minutes). You cannot set it.
+      </p>
+    </div>
+
+    {#- T273: dormant settings (old login limit and help desk) are no longer shown, but the form still
+        submits their current values unchanged so Save Settings keeps them. -#}
+    <input type="hidden" id="max_wrong_attempts" name="max_wrong_attempts" value="{{ current_settings.max_wrong_attempts }}">
+    <input type="hidden" id="cooldown_minutes" name="cooldown_minutes" value="{{ current_settings.cooldown_minutes }}">
+    <input type="hidden" id="helpdesk_code_minutes" name="helpdesk_code_minutes" value="{{ current_settings.helpdesk_code_minutes }}">
+
+    <div class="form-group">
+      <label for="admin_idle_minutes">Sign Out When Idle (Minutes)</label>
+      <input type="number" id="admin_idle_minutes" name="admin_idle_minutes" value="{{ current_settings.admin_idle_minutes }}" min="1" max="1440" required>
+      <small class="text-muted">Default: 15 minutes.</small>
+    </div>
+
+    <div class="form-group">
+      <label for="step_up_minutes">Code Counts For (Minutes)</label>
+      <input type="number" id="step_up_minutes" name="step_up_minutes" value="{{ current_settings.step_up_minutes }}" min="1" max="1440" required>
+      <small class="text-muted">After you type a code, you are not asked again for this long. Default: 5 minutes.</small>
+    </div>
+
+    <div class="form-group">
+      <label for="dispute_window_days">Dispute Period (Days)</label>
+      <input type="number" id="dispute_window_days" name="dispute_window_days" value="{{ current_settings.dispute_window_days }}" min="1" max="365" required>
+      <small class="text-muted">Voter names are deleted after this. Default: 14 days.</small>
+    </div>
+
+    <div class="form-group">
+      <label for="results_audience">Who Sees Results After Close</label>
+      <select id="results_audience" name="results_audience" class="form-control" required>
+        <option value="voters" {% if current_settings.results_audience == 'voters' %}selected{% endif %}>Voters and Chairman (Default)</option>
+        <option value="admin_only" {% if current_settings.results_audience == 'admin_only' %}selected{% endif %}>Chairman Only</option>
+      </select>
+      <small class="text-muted">The chairman always sees results. Voters log in to see them, but only if you choose Voters.</small>
+    </div>
+
+    {{ code_box("settings-totp", code_message, code_message) }}
+
+    <div class="form-actions danger-actions">
+      <button type="submit" class="btn btn-danger">Save Settings</button>
+    </div>
+  </form>
+</div>
+{% else %}
+<div class="card">
+  <h2>Settings Fixed</h2>
+  <p>The election has opened, so these settings are fixed.</p>
+  <ul>
+    <li>Time per voter: {{ current_settings.session_minutes }} minutes</li>
+    <li>Extra time after closing (same as time per voter): {{ election.grace_minutes }} minutes</li>
+    <li>Sign out when idle: {{ current_settings.admin_idle_minutes }} minutes</li>
+    <li>Code counts for: {{ current_settings.step_up_minutes }} minutes</li>
+    <li>Dispute period: {{ current_settings.dispute_window_days }} days (voter names are deleted after this)</li>
+    <li>Who sees results after close: {{ 'Voters and Chairman' if current_settings.results_audience == 'voters' else ('Chairman Only' if current_settings.results_audience == 'admin_only' else current_settings.results_audience) }} (fixed at opening)</li>
+  </ul>
+</div>
+{% endif %}
+
+<div class="card-footer-nav">
+  <a href="/admin/" class="btn btn-secondary">&larr; Back to Dashboard</a>
+  <a href="/admin/election" class="btn btn-secondary">Go to Voting Controls &rarr;</a>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Activity Log - Student Election{% endblock %}
+{% block header_title %}Activity Log{% endblock %}
+
+{% block body_attrs %} class="console"{% endblock %}
+
+{% block content %}
+{% set nav_current = "activity" %}{% include "admin/_nav.html" %}
+<div class="card">
+  <h2>Admin Activity Log</h2>
+  <p>Newest first. Showing up to {{ limit }} recent actions.</p>
+
+  {% if actions %}
+  {#- T273/T275: display labels only; the stored action names and details are unchanged. -#}
+  {% from "admin/_action_labels.html" import action_label %}
+  <table class="table-info table-full-width log-table">
+    <thead>
+      <tr>
+        <th scope="col">Time</th>
+        <th scope="col">Actor</th>
+        <th scope="col">Action</th>
+        <th scope="col">Record</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for act in actions %}
+      <tr>
+        <td data-label="Time"><small>{{ act.created_at|readable_time(with_year=False, with_seconds=True) }}</small></td>
+        <td data-label="Actor"><code>{{ act.actor }}</code></td>
+        <td data-label="Action"><span class="log-action"><strong>{{ action_label(act.action) }}</strong>
+          {%- if act.action == 'add_voter' and act.details and act.details.authorization_reference %}
+          <small class="log-ref">Reference: {{ act.details.authorization_reference }}</small>
+          {%- endif %}</span></td>
+        <td data-label="Related record"><small>{{ act.subject_id or '—' }}</small></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>Nothing yet.</p>
+  {% endif %}
+</div>
+
+<div class="card-footer-nav">
+  <a href="/admin/" class="btn btn-secondary">&larr; Back to Dashboard</a>
+</div>
+{% endblock %}

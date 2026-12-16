@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Check Your Choices &bull; {{ election_title }}{% endblock %}
+{% block header_title %}{{ election_title }}{% endblock %}
+
+{% block content %}
+{% include "voter/_identity.html" %}
+<form id="ballot-form" method="POST" action="/vote">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {% for r in rows %}
+  <input type="hidden" name="choice_{{ r.position_id }}" value="{{ r.choice.id }}">
+  {% endfor %}
+
+  <div class="card">
+    <h2>Check Your Choices</h2>
+    <p class="text-muted">Check your choices. Once sent, your vote cannot be changed.</p>
+
+    <ul class="review-list">
+      {% for r in rows %}
+      <li class="review-item">
+        {% if r.choice.image %}
+        <img class="candidate-img" src="{{ r.choice.image.url }}" width="{{ r.choice.image.width }}" height="{{ r.choice.image.height }}" alt="Photo of {{ r.choice.label }}" loading="lazy" decoding="async">
+        {% endif %}
+        <strong>{{ r.title }}: </strong><span>{{ r.choice.label }}</span>{% if r.unopposed %}<span class="unopposed-mark"> (Unopposed)</span>{% endif %}
+        {#- Direct Change link: posts the held picks back to the ballot at this screen; no server draft. -#}
+        <button type="submit" class="btn btn-secondary btn-sm review-change" formaction="/review#screen-{{ r.screen }}" name="edit" value="1">Change</button>
+      </li>
+      {% endfor %}
+    </ul>
+
+    <div class="review-actions">
+      <button type="submit" class="btn">Confirm &amp; Send Vote</button>
+      <button type="submit" class="btn btn-secondary" formaction="/review" name="edit" value="1">Change Choices</button>
+    </div>
+  </div>
+</form>
+{% endblock %}

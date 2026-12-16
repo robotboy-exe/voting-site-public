@@ -1,0 +1,327 @@
+{% extends "base.html" %}
+
+{% block title %}Ballot - Student Election{% endblock %}
+{% block header_title %}Ballot{% endblock %}
+
+{% block body_attrs %} class="console"{% endblock %}
+
+{% block content %}
+{% from "admin/_code_box.html" import code_box %}
+{% set nav_current = "ballot" %}{% include "admin/_nav.html" %}
+<div class="card">
+  <h2>The Ballot</h2>
+
+  {% if error_message %}
+  <div class="alert alert-error" role="alert">
+    {{ error_message }}
+  </div>
+  {% endif %}
+
+  <table class="table-info">
+    <tbody>
+      <tr>
+        <th scope="row">Ballot Status:</th>
+        <td>
+          {% if election.ballot_frozen %}
+            <span class="badge badge-success">Frozen</span> No more changes.
+          {% else %}
+            <span class="badge badge-warning">Not frozen</span> You can still edit it.
+          {% endif %}
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">Position Count:</th>
+        <td>{{ positions|length }}</td>
+      </tr>
+    </tbody>
+  </table>
+  {% if election.ballot_frozen %}
+  <details class="detail-collapsible">
+    <summary>More details</summary>
+    <table class="table-info">
+      <tbody>
+        <tr>
+          <th scope="row">Ballot fingerprint (ballot hash):</th>
+          <td><code>{{ election.ballot_hash }}</code></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="text-muted">A fingerprint of the frozen ballot and its pictures. The public verification page shows it once the election opens.</p>
+  </details>
+  {% endif %}
+</div>
+
+{% macro picture_item(img, read_only) %}
+{% set used = picture_usage.get(img.sha256, []) if img else [] %}
+<li class="picture-item" data-sha="{{ img.sha256 if img else '' }}" data-saved-uses="{{ used|length }}">
+  <div class="picture-thumb">{% if img and img.ok %}<img class="candidate-img" src="/static/{{ img.path }}" width="{{ img.width }}" height="{{ img.height }}" alt="">{% endif %}</div>
+  <div class="picture-info">
+    <p class="picture-size"><span class="picture-size-text">{% if img and img.width %}{{ img.width }}&times;{{ img.height }} px{% endif %}{% if img and img.size %}, {{ (img.size / 1024)|round(1) }} KB{% endif %}</span>
+      {% if img %}{% if img.ok %}<span class="badge badge-success">Valid</span>{% else %}<span class="badge badge-warning">{{ img.reason|picture_reason }}</span>{% endif %}{% endif %}</p>
+    <p class="picture-use picture-saved-use">Saved ballot: {% if used %}{{ used|join(", ") }}{% else %}not used{% endif %}</p>
+    <p class="picture-use picture-draft-use" data-draft-use>Editor: not used</p>
+    {% if not read_only %}
+    <div class="editor-actions js-only">
+      <label class="btn btn-secondary btn-sm editor-pick picture-replace" hidden>Replace picture
+        <input type="file" class="picture-file" accept="image/jpeg,image/png,image/webp">
+      </label>
+      <button type="button" class="btn btn-secondary btn-sm" data-pic-act="remove" hidden>Remove from candidate</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-pic-act="delete" hidden>Delete picture</button>
+    </div>
+    <p class="editor-note picture-row-note" role="status"></p>
+    {% endif %}
+    <details class="detail-collapsible"><summary>File details</summary><code class="picture-file-name">{{ img.path if img else '' }}</code><br><code>{{ img.sha256 if img else '' }}</code></details>
+  </div>
+</li>
+{% endmacro %}
+{% macro pictures_card(read_only) %}
+<div class="card pictures-card" id="pictures-card">
+  <h2>Candidate Pictures</h2>
+  <p>These pictures are on the server. Pictures you add in the editor appear here too.{% if read_only %} The ballot is frozen, so nothing here can be changed.{% else %} Replace or remove a picture on a candidate, or delete a file nobody uses.{% endif %}</p>
+  <p class="editor-note picture-note" role="status"></p>
+  <ul class="picture-list">
+    {% for img in preloaded_images %}{{ picture_item(img, read_only) }}{% endfor %}
+  </ul>
+  <p class="picture-empty"{% if preloaded_images %} hidden{% endif %}>No pictures on the server yet.</p>
+  {% if not read_only %}<template id="tpl-picture">{{ picture_item(none, false) }}</template>{% endif %}
+</div>
+{% endmacro %}
+
+{% if election.ballot_frozen %}
+{{ pictures_card(true) }}
+{% endif %}
+
+{% if not election.ballot_frozen %}
+{% macro icon(name) -%}
+<svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+{%- if name == "up" %}<path d="M12 19V6M6 12l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+{%- elif name == "down" %}<path d="M12 5v13M6 12l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+{%- else %}<circle cx="12" cy="5.5" r="2.1" fill="currentColor"/><circle cx="12" cy="12" r="2.1" fill="currentColor"/><circle cx="12" cy="18.5" r="2.1" fill="currentColor"/>
+{%- endif %}</svg>
+{%- endmacro %}
+{% macro candidate_row(c) %}
+<div class="editor-candidate{% if c and c.check and not c.check.ok %} has-problem{% endif %}">
+  <label class="editor-pick editor-tile">
+    <span class="editor-thumb">{% if c and c.check and c.check.ok %}<img class="candidate-img" src="/static/{{ c.check.path }}" width="48" height="48" alt="Picture of {{ c.label }}">{% endif %}</span>
+    <span class="tile-warn" aria-hidden="true">!</span>
+    <span class="visually-hidden pick-text">{% if c and c.image_sha256 %}Replace picture{% else %}Choose picture{% endif %}</span>
+    <input type="file" class="editor-file" accept="image/jpeg,image/png,image/webp">
+  </label>
+  <label class="editor-name">
+    <span class="visually-hidden">Candidate name</span>
+    <input type="text" name="cand_label" value="{{ c.label if c else '' }}" maxlength="200" autocomplete="off" placeholder="Candidate name">
+  </label>
+  <input type="hidden" name="cand_image_path" value="{{ (c.image_path or '') if c else '' }}">
+  <input type="hidden" name="cand_image_sha256" value="{{ (c.image_sha256 or '') if c else '' }}">
+  <div class="menu js-only">
+    <button type="button" class="icon-btn" data-menu-toggle aria-haspopup="menu" aria-expanded="false" aria-label="More actions for this candidate">{{ icon("more") }}</button>
+    <div class="menu-panel" role="menu" hidden>
+      <button type="button" class="menu-item" role="menuitem" data-act="cand-up">Move up</button>
+      <button type="button" class="menu-item" role="menuitem" data-act="cand-down">Move down</button>
+      <button type="button" class="menu-item" role="menuitem" data-act="choose-existing">Use a picture already on the server</button>
+      <button type="button" class="menu-item" role="menuitem" data-act="pick-picture"{% if not (c and c.image_sha256) %} hidden{% endif %}>Replace picture</button>
+      <button type="button" class="menu-item" role="menuitem" data-act="clear-picture"{% if not (c and c.image_sha256) %} hidden{% endif %}>Remove picture</button>
+      <button type="button" class="menu-item menu-danger" role="menuitem" data-act="remove-cand">Remove candidate</button>
+    </div>
+  </div>
+  <p class="editor-note" role="status">{% if c and c.check and not c.check.ok %}Picture problem: {{ c.check.reason|picture_reason }}{% endif %}</p>
+</div>
+{% endmacro %}
+{% macro position_block(p, place) %}
+<fieldset class="editor-position">
+  <legend class="visually-hidden">Position <span class="pos-num">{{ place }}</span></legend>
+  <div class="pos-head">
+    <p class="pos-name">Position <span class="pos-head-num">{{ place }}</span> <span class="screen-label">Screen {{ p.screen if p else place }}</span></p>
+    <div class="pos-tools js-only">
+      <div class="menu">
+        <button type="button" class="icon-btn" data-menu-toggle aria-haspopup="menu" aria-expanded="false" aria-label="More actions for this position">{{ icon("more") }}</button>
+        <div class="menu-panel" role="menu" hidden>
+          <div class="menu-list">
+            <button type="button" class="menu-item menu-danger" role="menuitem" data-act="remove-pos-ask">Remove position</button>
+          </div>
+          <div class="menu-confirm" hidden>
+            <p>Remove this position and all its candidates?</p>
+            <button type="button" class="btn btn-danger btn-sm" data-act="remove-pos">Remove position</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-act="menu-cancel">Keep it</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <label class="field-label">Title
+    <input type="text" name="pos_title" value="{{ p.title if p else '' }}" maxlength="200" autocomplete="off">
+  </label>
+  {#- The saved screen link lives in this hidden box. The Screens card above is the only control for it; the
+      server still reads it as before (a position joined to the one above it). -#}
+  <input type="checkbox" name="pos_join" value="{{ place }}"{% if p and p.joined %} checked{% endif %}{% if place == 1 %} disabled{% endif %} hidden>
+  <input type="hidden" name="pos_count" value="{{ p.choices|length if p else 1 }}">
+  <div class="editor-candidates">
+    {% if p %}{% for c in p.choices %}{{ candidate_row(c) }}{% endfor %}{% else %}{{ candidate_row(none) }}{% endif %}
+  </div>
+  <button type="button" class="btn btn-secondary btn-add js-only" data-act="add-cand">Add candidate</button>
+</fieldset>
+{% endmacro %}
+<div class="card" id="editor-card">
+  <h2>Edit the Ballot</h2>
+  <p>Change the positions and candidates below, then press Save. Saving replaces the old ballot. Voters see nothing until you freeze it.</p>
+  {% if screen_notice %}
+  <div class="alert alert-error" role="alert" id="screen-notice">{{ screen_notice }}</div>
+  {% endif %}
+  <details class="detail-collapsible">
+    <summary>More details</summary>
+    <p class="text-muted">Voters see the positions and candidates in the order shown here. Every position needs a title and at least one candidate. Each position gets its own screen unless you join it to the one above. To join two positions, use the link between them in the Screens box. A picture is optional. Choose one from your phone or computer. It is cropped to a 400&times;400 square and made small for you. It joins the ballot only when you press Save. The server checks everything again when you save.</p>
+  </details>
+  <form method="POST" action="/admin/ballot" class="form-standard" id="ballot-editor"
+        data-upload-url="/admin/ballot/picture" data-delete-url="/admin/ballot/picture/delete" data-csrf="{{ csrf_token }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div id="editor-positions">
+      {% for p in (editor_positions or [none]) %}{{ position_block(p, loop.index) }}{% endfor %}
+    </div>
+    <template id="tpl-arrows">{{ icon("up") }}{{ icon("down") }}</template>
+    <template id="tpl-position">{{ position_block(none, 1) }}</template>
+    <template id="tpl-candidate">{{ candidate_row(none) }}</template>
+    <button type="button" class="btn btn-secondary btn-add js-only" data-act="add-pos">Add position</button>
+    <section class="screens-card js-only" id="screens-card" aria-labelledby="screens-heading">
+      <h3 id="screens-heading">Screens</h3>
+      <p class="text-muted">A screen is what a voter sees at one time. Use the arrows to put positions in order. Use the link between two positions to show them together on one screen, or to split them again.</p>
+      <ol class="screens-list" id="screens-list"></ol>
+    </section>
+    <p class="text-muted code-hint">Fill this in only if saving or adding a picture asks. Use the 6-digit code from your authenticator app.</p>
+    <div class="save-bar editor-bottom">
+      <div class="code-field{% if code_needed %} code-needed{% endif %}">
+        <label for="editor-totp">Authenticator code</label>
+        <input type="text" id="editor-totp" name="totp" inputmode="numeric" pattern="[0-9 ]*" maxlength="8" autocomplete="one-time-code" placeholder="Code"{% if code_needed %} autofocus{% endif %}>
+      </div>
+      <button type="submit" class="btn btn-primary">Save Ballot</button>
+    </div>
+  </form>
+</div>
+
+{{ pictures_card(false) }}
+{% endif %}
+
+<div class="card preview-card" id="ballot-preview">
+  <h2>Preview of the saved ballot</h2>
+  {% if success_message %}
+  <div class="alert alert-success" role="alert">
+    {{ success_message }}
+  </div>
+  {% endif %}
+
+  {% if positions %}
+  {% set screen_total = screens|length %}
+  <p>This is how voters will see the saved ballot, one screen at a time.{% if screen_total > 1 %} Use Previous and Next, or swipe sideways, to move between screens.{% endif %}</p>
+  {% if not election.ballot_frozen %}<p class="text-muted">Press Save Ballot to update this preview.</p>{% endif %}
+
+  <div class="phone-preview" id="phone-preview" data-total="{{ screen_total }}">
+    <div class="phone-stepper js-only">
+      <button type="button" class="btn btn-secondary" data-preview-step="-1" aria-label="Previous screen">Previous</button>
+      <p class="phone-count" id="phone-count" aria-live="polite">Screen 1 of {{ screen_total }}</p>
+      <button type="button" class="btn btn-secondary" data-preview-step="1" aria-label="Next screen">Next</button>
+    </div>
+    <div class="phone-frame" role="group" aria-label="Preview of a voter's phone">
+      <div class="phone-band">Student Election 2026</div>
+      <ol class="phone-screens" id="phone-screens" tabindex="0" aria-label="Voter screens">
+        {% for screen in screens %}
+        <li class="screen-slide" id="voter-screen-{{ loop.index }}">
+          <p class="screen-cue"><strong>Screen {{ loop.index }} of {{ screen_total }}</strong>{% if screen|length > 1 %} <span>{{ screen|length }} positions together</span>{% endif %}</p>
+          {% for pos in screen %}
+          <div class="position-row">
+            <h3>Position {{ pos.display_order }}: {{ pos.title }}</h3>
+            {% if pos.choices|length == 1 %}
+            <p class="unopposed-note" role="note">Unopposed: the only candidate. Voters see them already selected.</p>
+            {% endif %}
+            <ul class="chip-list">
+              {% for ch in pos.choices %}
+              {% set chk = (image_checks or {}).get(ch.id) %}
+              <li class="chip">{% if chk and chk.ok %}<img class="chip-img" src="/static/{{ chk.path }}" width="{{ chk.width }}" height="{{ chk.height }}" alt="Photo of {{ ch.label }}">{% endif %}<span>{{ ch.label }}</span></li>
+              {% endfor %}
+            </ul>
+            {% for ch in pos.choices %}
+            {% set chk = (image_checks or {}).get(ch.id) %}
+            {% if chk and not chk.ok %}
+            <div class="alert alert-error" role="alert">Picture not shown: {% if chk.reason == "too_large" %}{{ ch.label }}'s picture is over the 100 KB limit{% else %}{{ chk.reason|picture_reason }} ({{ ch.image_path }}){% endif %}</div>
+            {% endif %}
+            {% endfor %}
+          </div>
+          {% endfor %}
+        </li>
+        {% endfor %}
+      </ol>
+    </div>
+    <div class="phone-dots js-only" id="phone-dots" aria-hidden="true">{% for screen in screens %}<span class="phone-dot{% if loop.first %} is-on{% endif %}"></span>{% endfor %}</div>
+  </div>
+
+  {% else %}
+    <p>No positions yet.</p>
+  {% endif %}
+</div>
+
+
+{% if not election.ballot_frozen %}
+<div class="card">
+  <details class="detail-collapsible advanced-ballot">
+    <summary>Advanced: edit the ballot as text</summary>
+    <p>Paste the whole ballot here. Saving replaces the previous ballot. This does the same as the editor above, for people who prefer to work with the text.</p>
+    <p class="text-muted">Each position lists its candidates in the format shown in the box. Every position needs at least one candidate. A position can have a <code>"group"</code> number (1 or higher). Positions with the same number share one screen. Positions with no number get a screen each. For a picture, give its file path as <code>image_path</code> and its fingerprint as <code>image_sha256</code>. With no picture, use <code>null</code> for both.</p>
+    <form method="POST" action="/admin/ballot" class="form-standard">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="form-group">
+        <label for="ballot_json">Ballot text</label>
+        <textarea id="ballot_json" name="ballot_json" rows="12" class="textarea-monospace-full" required>{{ current_ballot_json }}</textarea>
+      </div>
+
+      <div class="code-field{% if code_needed %} code-needed{% endif %}">
+        <label for="text-totp">Authenticator code</label>
+        <input type="text" id="text-totp" name="totp" inputmode="numeric" pattern="[0-9 ]*" maxlength="8" autocomplete="one-time-code">
+        <p class="text-muted">Fill this in only if saving asks.</p>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save Ballot</button>
+      </div>
+    </form>
+  </details>
+</div>
+
+<div class="card card-warning danger-zone">
+  <h2>Freeze Ballot</h2>
+  <div class="warning-box">
+    <strong>You cannot undo this.</strong>
+    <p>Freezing the ballot:</p>
+    <ul>
+      <li>Every position, candidate and the order are frozen for good. Nobody can change them.</li>
+      <li>The ballot's fingerprint is saved.</li>
+      <li>The election opens only after the roster and ballot are both frozen.</li>
+    </ul>
+  </div>
+
+  <form method="POST" action="/admin/ballot/freeze" class="form-standard">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="form-group checkbox-group">
+      <label>
+        <input type="checkbox" name="confirm_freeze" value="yes" required>
+        I understand, and I want to freeze the ballot.
+      </label>
+    </div>
+
+    {{ code_box("freeze-ballot-totp", freeze_code_message, freeze_code_message) }}
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-danger">Freeze Ballot Now</button>
+    </div>
+  </form>
+</div>
+{% endif %}
+
+<div class="card-footer-nav">
+  <a href="/admin/roster" class="btn btn-secondary">&larr; Back to Roster</a>
+  <a href="/admin/election" class="btn btn-secondary">Go to Voting Controls &rarr;</a>
+</div>
+{% endblock %}
+
+{% block scripts %}{% if not election.ballot_frozen %}<script src="/static/ballot-screens-model.js" defer></script>
+<script src="/static/ballot-editor.js" defer></script>{% endif %}
+<script src="/static/ballot-preview.js" defer></script>{% endblock %}

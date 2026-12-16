@@ -1,0 +1,53 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/session-start.sh",
+            "timeout": 120,
+            "statusMessage": "Preparing cloud database (cloud_setup.sh)..."
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "date +%s > /tmp/ntfy_hook_start 2>/dev/null; exit 0",
+            "async": true,
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "b=$(git -C \"$CLAUDE_PROJECT_DIR\" branch --show-current 2>/dev/null); s=$(cat /tmp/ntfy_hook_start 2>/dev/null); case \"$s\" in \"\"|*[!0-9]*) python3 \"$CLAUDE_PROJECT_DIR\"/scripts/ntfy_notify.py done-default \"$b: done\";; *) e=$(( $(date +%s) - s )); if [ \"$e\" -lt 60 ]; then d=\"${e}s\"; else d=\"$((e/60))m$((e%60))s\"; fi; if [ \"$e\" -lt 10 ]; then k=done-quiet; elif [ \"$e\" -lt 90 ]; then k=done-default; else k=done; fi; python3 \"$CLAUDE_PROJECT_DIR\"/scripts/ntfy_notify.py \"$k\" \"$b: done in $d\";; esac; exit 0",
+            "async": true,
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "b=$(git -C \"$CLAUDE_PROJECT_DIR\" branch --show-current 2>/dev/null); python3 \"$CLAUDE_PROJECT_DIR\"/scripts/ntfy_notify.py needs-you \"$b: needs you\"; exit 0",
+            "async": true,
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{#- T295: the authenticator code beside an action's button. `needed` is true on the form the page just refused
+    for want of a code: its box takes focus and `note` (what to do, or why the typed code was not accepted) is
+    shown right above it. The server uses a typed code exactly as the fresh-code page does. -#}
+{% macro code_box(box_id, needed=false, note=none) -%}
+<div class="code-field code-inline{% if needed %} code-needed{% endif %}">
+      {% if needed and note %}<p class="code-note" role="alert">{{ note }}</p>{% endif %}
+      <label for="{{ box_id }}">Authenticator code</label>
+      <input type="text" id="{{ box_id }}" name="totp" inputmode="numeric" pattern="[0-9 ]*" maxlength="8" autocomplete="one-time-code" placeholder="Code"{% if needed %} autofocus{% endif %}>
+      <small class="text-muted">Fill this in only if the page asks. Use the 6-digit code from your authenticator app.</small>
+    </div>
+{%- endmacro %}

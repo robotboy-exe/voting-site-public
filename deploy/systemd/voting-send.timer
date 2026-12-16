@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily Batch Code Sender Timer (Nov 3-7)
+ConditionPathExists=/etc/voting/prebatch-gate
+
+[Timer]
+OnCalendar=*-11-03..07 10:00:00 Africa/Lagos
+Persistent=true
+
+[Install]
+WantedBy=timers.target

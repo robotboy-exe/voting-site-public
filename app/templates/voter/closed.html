@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Polls Closed &bull; Student Election{% endblock %}
+{% block header_title %}Student Election 2026{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Polls Are Closed</h2>
+  <p>Voting has ended.</p>
+  <p class="text-muted">
+    {% if published_closes_at %}
+      Voting ended at: <strong>{{ published_closes_at|readable_time }}</strong> ({{ election_timezone }}).
+    {% else %}
+      Closing time: <strong>Not yet published</strong>
+    {% endif %}
+  </p>
+  {%- if results_allowed %}
+  <p class="text-muted">Results are ready. <a href="/">Log in with your matric number</a>.</p>
+  {%- else %}
+  <p class="text-muted">Results are not shown here.</p>
+  {%- endif %}
+</div>
+{% endblock %}

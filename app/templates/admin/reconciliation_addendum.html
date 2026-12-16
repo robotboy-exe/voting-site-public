@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Late Additions List - Student Election{% endblock %}
+{% block header_title %}Late Additions List (temporary){% endblock %}
+
+{% block body_attrs %} class="console"{% endblock %}
+
+{% block content %}
+{% set nav_current = "" %}{% include "admin/_nav.html" %}
+<div class="card">
+  <h2>Voters added after the roster was frozen</h2>
+  <p class="addendum-explanation">This list shows only people added to the roster after it was frozen, each with an approval reference. It does not show who voted or how anyone voted.</p>
+  <p>This list has names, so it is temporary. The chairman reviews it after closing. It is never saved in the permanent records. It is deleted with the other names when the dispute period ends.</p>
+  {% if message %}
+  <p class="text-muted">{{ message }}</p>
+  {% elif not additions %}
+  <p class="text-muted">No voters were added after the roster was frozen.</p>
+  {% else %}
+  <table class="table-info">
+    <thead>
+      <tr>
+        <th scope="col">Matric Number</th>
+        <th scope="col">Name</th>
+        <th scope="col">Approval Reference</th>
+        <th scope="col">Activity Log Number</th>
+        <th scope="col">Added</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for a in additions %}
+      <tr>
+        <td>{{ a.matric_number }}</td>
+        <td>{{ a.name }}</td>
+        <td>{{ a.authorization_reference }}</td>
+        <td><code>{{ a.action_id }}</code></td>
+        <td>{{ a.action_at|readable_time }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  {% if payload_hash %}<p>Fingerprint of this list: <code>{{ payload_hash }}</code></p>{% endif %}
+</div>
+
+<div class="card">
+  <a href="/admin/reconciliation" class="btn btn-secondary">Back to Results Check</a>
+</div>
+{% endblock %}

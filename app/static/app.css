@@ -1,0 +1,3581 @@
+@font-face {
+  font-family: 'Source Sans 3';
+  src: url('/static/fonts/SourceSans3-Variable.19143dca.woff2') format('woff2');
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* T273 site palette (Option B), sampled from University of Benin images; colors only, no crest or logo.
+   Exact values from the cleanup change list, section G. Derived tints below are marked "derived". */
+:root {
+  --uniben-purple: #88088F;      /* Primary: header band */
+  --convocation-violet: #413A73; /* Deep: buttons and links */
+  --academic-gold: #E9CF92;      /* Accent: header line, Draft / Not locked badges; never text on white */
+  --signboard-green: #26483F;    /* Success: Locked / Open badges */
+  --gate-terracotta: #E1966D;    /* Optional warm: not used for now */
+  --soft-lavender: #F7F4F8;      /* Page background */
+  --white: #FFFFFF;              /* Cards and forms */
+  --ink: #1F1A2B;                /* Body text */
+  --muted-plum: #5B5368;         /* Hints and labels */
+  --warning-red: #B3261E;        /* Danger: irreversible actions */
+  --warning-red-tint: #FDF2F1;   /* Panel behind warning text */
+
+  /* derived, decorative or hover only */
+  --violet-hover: #2F2955;
+  --red-hover: #8F1E18;
+  --lavender-tint: #F1ECF3;
+  --line: #E2DBE6;
+  --green-tint: #E8F0EC;
+  --red-line: #EBC2BE;
+
+  /* names used by existing rules, mapped onto the palette */
+  --bg-color: var(--soft-lavender);
+  --card-bg: var(--white);
+  --text-main: var(--ink);
+  --text-muted: var(--muted-plum);
+  --border-color: var(--line);
+  --primary: var(--convocation-violet);
+  --primary-hover: var(--violet-hover);
+  --danger: var(--warning-red);
+  --success: var(--signboard-green);
+  --focus-ring: var(--convocation-violet);
+  --font-family: "Source Sans 3", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-family);
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  line-height: 1.5;
+  padding: 1rem;
+}
+
+.site-header {
+  max-width: 600px;
+  margin: 0 auto 1.5rem auto;
+  border-bottom: 2px solid var(--academic-gold);
+  padding-bottom: 0.75rem;
+}
+
+.site-title {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--uniben-purple);
+}
+
+.site-logo {
+  display: block;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 4px;
+}
+
+.main-content {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+h1, h2, h3 {
+  color: var(--text-main);
+  margin-bottom: 0.75rem;
+}
+
+h1 { font-size: 1.4rem; }
+h2 { font-size: 1.2rem; }
+h3 { font-size: 1.05rem; }
+
+p {
+  margin-bottom: 0.75rem;
+}
+
+.text-muted {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* Forms */
+.form-group {
+  margin-bottom: 1.25rem;
+}
+
+.form-group .alert-error {
+  margin-top: 0.5rem;
+  margin-bottom: 0;
+}
+
+.position-card .alert-error {
+  margin-top: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="number"],
+select,
+textarea {
+  width: 100%;
+  padding: 0.75rem;
+  font-size: 1rem;
+  font-family: inherit;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--white);
+  color: var(--ink);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid var(--primary);
+  border-color: var(--primary);
+}
+
+/* /verify (the only voter page that uses .table-info; every admin page is body.console, which has its
+   own rule): the 64-character hashes may wrap at any character so the page never scrolls sideways on a
+   phone. A soft wrap adds no character, so the hash still selects and copies as one string. */
+body:not(.console) .table-info code {
+  overflow-wrap: anywhere;
+}
+
+.code-input {
+  font-family: monospace;
+  font-size: 1.25rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+/* Radio buttons & choices */
+.choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.choice-label {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  cursor: pointer;
+  background: var(--white);
+}
+
+.choice-label:hover {
+  background: var(--lavender-tint);
+}
+
+/* A long unbroken candidate name wraps inside its label instead of pushing past it (a flex item
+   will not shrink below its longest word unless min-width is 0). */
+.choice-label .choice-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.choice-label input[type="radio"] {
+  margin-right: 0.75rem;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* Buttons */
+.btn {
+  display: inline-block;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--white);
+  background-color: var(--primary);
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn:hover {
+  background-color: var(--primary-hover);
+}
+
+/* Secondary buttons: white with a violet outline. The inset shadow draws the outline without
+   changing the button's size on voter pages. */
+.btn-secondary {
+  color: var(--primary);
+  background-color: var(--white);
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+
+.btn-secondary:hover {
+  color: var(--primary-hover);
+  background-color: var(--lavender-tint);
+}
+
+.btn-danger {
+  color: var(--white);
+  background-color: var(--danger);
+}
+
+.btn-danger:hover {
+  background-color: var(--red-hover);
+}
+
+a {
+  color: var(--primary);
+}
+
+/* Alerts */
+.alert {
+  padding: 0.75rem 1rem;
+  border-radius: 4px;
+  margin-bottom: 1rem;
+  font-size: 0.95rem;
+}
+
+.alert-error {
+  background-color: var(--warning-red-tint);
+  border: 1px solid var(--red-line);
+  color: var(--danger);
+}
+
+.alert-success {
+  background-color: var(--green-tint);
+  border: 1px solid var(--signboard-green);
+  color: var(--success);
+}
+
+.alert-info {
+  background-color: var(--lavender-tint);
+  border: 1px solid var(--line);
+  color: var(--convocation-violet);
+}
+
+.voting-timer {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin-bottom: 1rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background-color: var(--white);
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.voting-timer-text {
+  display: block;
+  font-weight: 600;
+}
+
+.voting-timer-warning {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* Visibility helpers and ballot/review components */
+.hidden {
+  display: none !important;
+}
+
+.noscript-note {
+  margin-top: 1rem;
+}
+
+.noscript-btn {
+  margin-top: 0.5rem;
+}
+
+.review-list {
+  list-style: none;
+  padding: 0;
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.review-actions {
+  display: flex;
+  gap: 1rem;
+  flex-direction: column;
+}
+
+.turnout-box {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  background: var(--soft-lavender);
+  padding: 1rem;
+  border-radius: 4px;
+  border: 1px solid var(--border-color);
+}
+
+.table-full-width {
+  width: 100%;
+}
+
+.card-helpdesk-code {
+  background-color: #fff9db;
+  border: 2px solid #f59f00;
+  padding: 1.5rem;
+  margin-top: 1rem;
+}
+
+.code-display-large {
+  font-size: 2rem;
+  font-family: monospace;
+  font-weight: bold;
+  letter-spacing: 0.15em;
+  color: #d9480f;
+  margin: 1rem 0;
+}
+
+.ballot-position-card {
+  border: 1px solid var(--border-color);
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.textarea-monospace-full {
+  font-family: monospace;
+  width: 100%;
+}
+
+.codes-status-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.codes-card-secondary {
+  margin: 0;
+  background-color: var(--soft-lavender);
+}
+
+.text-danger-bold {
+  color: var(--danger);
+  font-weight: bold;
+}
+
+.text-success-bold {
+  color: var(--success);
+  font-weight: bold;
+}
+
+.card-batch-status {
+  margin-bottom: 1.5rem;
+  background-color: #e7f5ff;
+  border: 1px solid #74c0fc;
+}
+
+.alert-mt-half {
+  margin-top: 0.5rem;
+}
+
+.card-send-action {
+  border: 2px solid var(--border-color);
+}
+
+.dashboard-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.mt-1 {
+  margin-top: 1rem;
+}
+
+.mt-1-5 {
+  margin-top: 1.5rem;
+}
+
+.site-footer {
+  max-width: 600px;
+  margin: 2rem auto 0 auto;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border-color);
+  padding-top: 1rem;
+}
+
+/* Optional vetted candidate pictures (same-origin WebP files) */
+.candidate-img {
+  display: block;
+  width: 6rem;
+  height: 6rem;
+  max-width: 100%;
+  object-fit: cover;
+  border-radius: 4px;
+  background: var(--lavender-tint);
+  flex: 0 0 auto;
+}
+
+.choice-label .candidate-img {
+  margin-right: 0.75rem;
+}
+
+.review-item .candidate-img {
+  width: 4rem;
+  height: 4rem;
+  margin-bottom: 0.25rem;
+}
+
+.admin-candidate-image {
+  margin-top: 0.25rem;
+}
+
+/* Voter results page: count-only list, optional vetted picture */
+.result-list {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.result-item {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--white);
+}
+
+.result-item .candidate-img {
+  margin-right: 0.75rem;
+}
+
+.result-item .choice-text {
+  flex: 1 1 auto;
+}
+
+.result-votes {
+  margin-left: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Voter results page only (the card carries both classes; the admin tally partial does not, and
+   keeps its own layout). Each row is [picture] + a body grid: name and count on the first line,
+   the optional "Winner" / "Tied" badge under the name. The name may shrink and wrap, the count never
+   wraps or leaves the row, and on phones the picture is smaller so a long name plus a picture fits
+   at 320px. */
+.card.position-card .result-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.75rem;
+  row-gap: 0.25rem;
+}
+
+.card.position-card .result-body .choice-text {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.card.position-card .result-body .result-votes {
+  grid-column: 2;
+  grid-row: 1;
+  margin-left: 0;
+  white-space: nowrap;
+}
+
+.card.position-card .result-badge {
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: start;
+  padding: 0.1rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+}
+
+/* Winner: white on signboard green (10.1:1). Tied: convocation violet on lavender tint (8.7:1). */
+.card.position-card .result-badge-winner {
+  background: var(--signboard-green);
+  border-color: var(--signboard-green);
+  color: var(--white);
+}
+
+.card.position-card .result-badge-tied {
+  background: var(--lavender-tint);
+  border-color: var(--convocation-violet);
+  color: var(--convocation-violet);
+}
+
+/* A clear winner's row: tinted background and a stronger border (padding trimmed by the extra
+   border width so the row keeps its size). The words carry the meaning; colour only backs them up. */
+.card.position-card .result-item-winner {
+  background: var(--green-tint);
+  border: 2px solid var(--signboard-green);
+  padding: calc(0.75rem - 1px);
+}
+
+@media (max-width: 480px) {
+  .card.position-card .result-item .candidate-img {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+}
+
+/* Unopposed (one-candidate) positions: pre-selected, locked, noted */
+.unopposed-note {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 4px solid var(--academic-gold);
+  background: var(--soft-lavender);
+}
+
+.choice-locked {
+  cursor: default;
+}
+
+.unopposed-mark {
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+/* T239: voter identity banner ("Voting as <name>") with a log-out control */
+.voter-identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--white);
+}
+
+.voter-identity-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.voter-identity-logout {
+  margin: 0;
+}
+
+/* T241: grouped ballot screens. Without JavaScript every screen is visible (no .js class). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.js .ballot-screen {
+  display: none;
+}
+
+.js .ballot-screen.is-current {
+  display: block;
+}
+
+.ballot-screen:focus {
+  outline: none;
+}
+
+.screen-progress-list {
+  list-style: none;
+  display: flex;
+  gap: 0.35rem;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+
+.screen-seg {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.screen-seg-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 2.5rem;
+  border: 2px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--lavender-tint);
+  color: var(--text-main);
+  font: inherit;
+  cursor: pointer;
+}
+
+.screen-seg-btn:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.screen-seg-completed .screen-seg-btn {
+  background: var(--green-tint);
+  border-color: var(--signboard-green);
+}
+
+.screen-seg-current .screen-seg-btn {
+  background: var(--white);
+  border-color: var(--primary);
+  box-shadow: inset 0 -4px 0 var(--primary);
+}
+
+.screen-seg-check {
+  visibility: hidden;
+  font-weight: bold;
+  color: var(--success);
+}
+
+.screen-seg-completed .screen-seg-check {
+  visibility: visible;
+}
+
+.screen-hint {
+  margin: 0 0 1rem;
+  color: var(--text-muted);
+}
+
+.screen-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.review-incomplete {
+  border-left: 4px solid var(--danger);
+  padding-left: 0.5rem;
+}
+
+.review-flag {
+  color: var(--danger);
+  font-weight: bold;
+}
+
+.review-change {
+  margin-left: 0.25rem;
+}
+
+/* ==========================================================================
+   T273: admin console (body.console) and the three entry pages (body.entry:
+   voter login, polls-not-open and administrator login). Mobile first.
+   Voter-flow pages carry neither class and get the palette colors only.
+   ========================================================================== */
+
+.console,
+.entry {
+  padding: 0 1rem 1rem;
+}
+
+.console .site-header,
+.entry .site-header {
+  max-width: none;
+  margin: 0 -1rem 1.5rem;
+  padding: 0.9rem 1rem;
+  background: var(--uniben-purple);
+  border-bottom: 3px solid var(--academic-gold);
+}
+
+.console .site-title,
+.entry .site-title {
+  max-width: 600px;
+  margin: 0 auto;
+  color: var(--white);
+  font-size: 1.15rem;
+  letter-spacing: 0.01em;
+}
+
+.console .card,
+.entry .card {
+  border-color: var(--line);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(31, 26, 43, 0.06), 0 6px 16px rgba(31, 26, 43, 0.05);
+}
+
+.console h2,
+.entry h2 {
+  color: var(--primary);
+  font-size: 1.15rem;
+}
+
+.console h3 {
+  font-size: 1rem;
+}
+
+.console .btn,
+.entry .btn {
+  min-height: 2.75rem;
+  border-radius: 8px;
+  line-height: 1.25;
+}
+
+.console .btn-secondary,
+.entry .btn-secondary {
+  border: 2px solid var(--primary);
+  box-shadow: none;
+  padding-top: calc(0.75rem - 2px);
+  padding-bottom: calc(0.75rem - 2px);
+}
+
+.console .btn-sm {
+  display: inline-block;
+  width: auto;
+  min-height: 2.25rem;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.9rem;
+}
+
+.console .btn:focus-visible,
+.entry .btn:focus-visible,
+.console summary:focus-visible,
+.console a:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.console input:focus,
+.console select:focus,
+.console textarea:focus,
+.entry input:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 0;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(65, 58, 115, 0.18);
+}
+
+.console .site-footer,
+.entry .site-footer {
+  color: var(--muted-plum);
+}
+
+/* Entry pages (one form or one message): the card is centred horizontally and vertically in the
+   space between the header band and the footer, at most about 420px wide. */
+body.entry {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.entry .site-header {
+  flex: 0 0 auto;
+  margin-bottom: 0;
+}
+
+.entry .main-content {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 1.5rem 0;
+}
+
+.entry .card {
+  width: 100%;
+  margin-bottom: 0;
+  padding: 1.5rem 1.25rem;
+}
+
+.entry .site-footer {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 420px;
+  margin-top: 0;
+}
+
+.entry .form-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+/* --- Console: status and definition tables (label above value on phones) --- */
+.console .table-info {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.console .table-info tbody tr {
+  border-bottom: 1px solid var(--line);
+}
+
+.console .table-info tbody tr:last-child {
+  border-bottom: none;
+}
+
+.console .table-info th[scope="row"] {
+  display: block;
+  padding: 0.6rem 0 0.1rem;
+  text-align: left;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--muted-plum);
+}
+
+.console .table-info th[scope="row"] + td {
+  display: block;
+  padding: 0 0 0.6rem;
+  overflow-wrap: anywhere;
+}
+
+.console .table-info em {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--muted-plum);
+}
+
+.console .status-table {
+  margin-bottom: 0.75rem;
+}
+
+.console .status-table td {
+  font-size: 1.05rem;
+}
+
+.console .stat-table .stat-key td {
+  font-size: 1.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+@media (min-width: 30rem) {
+  .console .table-info th[scope="row"],
+  .console .table-info th[scope="row"] + td {
+    display: table-cell;
+    padding: 0.6rem 0.5rem 0.6rem 0;
+    vertical-align: baseline;
+  }
+
+  .console .table-info th[scope="row"] {
+    width: 42%;
+  }
+}
+
+.console code {
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+/* --- Console: status badges --- */
+.console .badge {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.5;
+  background: var(--lavender-tint);
+  color: var(--ink);
+}
+
+.console .badge-warning {
+  background: var(--academic-gold);
+  color: var(--ink);
+}
+
+.console .badge-success {
+  background: var(--signboard-green);
+  color: var(--white);
+}
+
+.console .badge-secondary {
+  background: var(--muted-plum);
+  color: var(--white);
+}
+
+/* --- Console: navigation --- */
+.console .dashboard-links {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
+}
+
+@media (min-width: 30rem) {
+  .console .dashboard-links {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.console .nav-group-title {
+  margin: 1rem 0 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-plum);
+}
+
+.console .nav-card h2 + .nav-group-title {
+  margin-top: 0.25rem;
+}
+
+.console .card-footer-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 2rem 0 1rem;
+}
+
+@media (min-width: 30rem) {
+  .console .card-footer-nav {
+    flex-direction: row;
+  }
+
+  .console .card-footer-nav .btn {
+    flex: 1 1 0;
+  }
+}
+
+/* Log Out stands apart from the navigation */
+.console .logout-card {
+  margin-top: 2.5rem;
+  background: transparent;
+  border: 1px dashed var(--line);
+  box-shadow: none;
+}
+
+.console .btn-logout {
+  border-color: var(--muted-plum);
+  color: var(--muted-plum);
+}
+
+/* --- Console: forms --- */
+.console .form-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.console .checkbox-group label {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  font-weight: 600;
+}
+
+.console .checkbox-group input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-top: 0.1rem;
+  accent-color: var(--warning-red);
+}
+
+.console input[type="file"] {
+  width: 100%;
+  font-size: 0.95rem;
+}
+
+.console small.text-muted,
+.console .form-group > small {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--muted-plum);
+}
+
+/* --- Console: irreversible actions, set apart in Warning Red --- */
+.console .danger-zone {
+  margin-top: 3rem;
+  box-shadow: 0 0 0 5px var(--warning-red-tint);
+  background: var(--warning-red-tint);
+  border: 1px solid var(--red-line);
+  border-left: 6px solid var(--warning-red);
+}
+
+.console .danger-zone h2 {
+  color: var(--warning-red);
+}
+
+.console .warning-box {
+  margin-bottom: 1rem;
+  color: var(--ink);
+}
+
+.console .warning-box > strong:first-child {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: var(--warning-red);
+}
+
+.console .warning-box ul,
+.console .card ul {
+  padding-left: 1.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.console .danger-zone .btn-danger,
+.console .danger-actions .btn-danger {
+  margin-top: 0.25rem;
+}
+
+.console .danger-actions {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 2px solid var(--red-line);
+}
+
+/* The other warning cards (round 2 open-state controls) share the same red */
+.console .card-warning {
+  border-left: 6px solid var(--warning-red);
+}
+
+/* --- Console: collapsible blocks (native details, no script) --- */
+.console details.card-collapsible > summary,
+.console details.detail-collapsible > summary {
+  cursor: pointer;
+  list-style-position: inside;
+}
+
+.console details.card-collapsible > summary h2 {
+  display: inline;
+}
+
+.console details.card-collapsible[open] > summary {
+  margin-bottom: 0.75rem;
+}
+
+.console details.detail-collapsible {
+  margin-top: 0.75rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.console details.detail-collapsible > summary {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted-plum);
+}
+
+/* --- Console: ballot and tally blocks --- */
+.console .ballot-position-card,
+.console .position-card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  background: var(--white);
+}
+
+.console .ballot-position-card ul {
+  list-style: none;
+  padding-left: 0;
+}
+
+.console .ballot-position-card li {
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.console .ballot-position-card li:last-child {
+  border-bottom: none;
+}
+
+.console .alert {
+  border-radius: 8px;
+}
+
+/* --- Console: audit log fits a phone (stacked rows below 36rem) --- */
+.console .log-table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.console .log-table th[scope="col"] {
+  text-align: left;
+  font-size: 0.8rem;
+  color: var(--muted-plum);
+  padding: 0.4rem 0.5rem 0.4rem 0;
+  border-bottom: 2px solid var(--line);
+}
+
+.console .log-table td {
+  padding: 0.5rem 0.5rem 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 35.99rem) {
+  .console .log-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  .console .log-table tr {
+    display: block;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .console .log-table td {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.15rem 0;
+    border-bottom: none;
+  }
+
+  .console .log-table td::before {
+    content: attr(data-label);
+    flex: 0 0 6rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted-plum);
+  }
+}
+
+/* Approval reference under an add_voter action (T274) */
+.console .log-ref {
+  display: block;
+  color: var(--muted-plum);
+  overflow-wrap: anywhere;
+}
+
+/* Tables with column headers (preloaded pictures) scroll inside their card rather than the page */
+.console .table-info thead th {
+  text-align: left;
+  font-size: 0.8rem;
+  color: var(--muted-plum);
+}
+
+/* Wider console on tablets and desktops */
+@media (min-width: 60rem) {
+  .console .main-content,
+  .console .site-title,
+  .console .site-footer {
+    max-width: 720px;
+  }
+}
+
+/* --- Console: preview of the saved ballot as a voter's phone (T293, replaces the T274 strip) ---
+   Admin-only (.console). A portrait frame about 9:16, at most 320 px wide and 75% of the window high;
+   one voter screen at a time; a screen taller than the frame scrolls inside it. Sideways swipe works
+   without script; ballot-preview.js adds Previous / Next, the count and the dots. */
+.console .preview-card .phone-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.75rem 0 0.25rem;
+}
+
+.console .phone-frame {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(100%, 320px, calc(75vh * 9 / 16));
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  background: var(--white);
+  border: 3px solid var(--ink);
+  border-radius: 26px;
+  box-shadow: 0 6px 18px rgba(31, 26, 43, 0.18);
+}
+
+.console .phone-band {
+  flex: 0 0 auto;
+  padding: 0.55rem 0.75rem;
+  background: var(--uniben-purple);
+  color: var(--white);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-align: center;
+  border-bottom: 3px solid var(--academic-gold);
+}
+
+.console .phone-screens {
+  flex: 1 1 auto;
+  min-height: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.console .phone-screens::-webkit-scrollbar { display: none; }
+.console .phone-screens:focus-visible { outline: 3px solid var(--primary); outline-offset: -3px; }
+
+.console .screen-slide {
+  flex: 0 0 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  padding: 0.7rem 0.75rem 1rem;
+  background: var(--soft-lavender);
+}
+
+.console .phone-stepper {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  width: min(100%, 320px);
+}
+.console .phone-stepper .btn { width: 100%; min-height: 44px; }
+.console .phone-stepper .btn:disabled { opacity: 0.45; cursor: default; }
+.console .phone-count { margin: 0; font-weight: 700; color: var(--primary); text-align: center; white-space: nowrap; }
+
+.console .phone-dots { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.4rem; max-width: 320px; }
+.console .phone-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.console .phone-dot.is-on { background: var(--primary); }
+
+.console .screen-cue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.6rem;
+  margin: 0 0 0.5rem;
+  color: var(--primary);
+  font-size: 0.85rem;
+}
+
+.console .screen-cue span {
+  font-size: 0.8rem;
+  color: var(--muted-plum);
+}
+
+.console .position-row {
+  margin: 0 0 0.6rem;
+  padding: 0.6rem 0.65rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.console .position-row h3 {
+  margin-bottom: 0.25rem;
+  font-size: 0.95rem;
+}
+
+.console .pos-meta {
+  margin: 0 0 0.35rem;
+  font-size: 0.8rem;
+  color: var(--muted-plum);
+}
+
+.console .position-row .unopposed-note {
+  margin: 0.25rem 0 0.4rem;
+  font-size: 0.85rem;
+}
+
+.console .card .chip-list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+}
+
+.console .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--soft-lavender);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.console .chip-img {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: 0 0 auto;
+}
+
+.console .position-row .alert {
+  margin: 0.4rem 0 0;
+  font-size: 0.85rem;
+}
+
+.console .detail-list {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+  font-size: 0.85rem;
+  color: var(--muted-plum);
+  overflow-wrap: anywhere;
+}
+
+/* --- Console: ballot form editor (phone first; no inline styles) --- */
+.js-only { display: none; }
+.js .js-only { display: flex; }
+.console .advanced-ballot > summary { font-weight: 600; }
+
+/* --- T286-T290: admin navigation, position strip, screen switch, code field, picture list --- */
+.console .admin-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0 0 0.9rem;
+  padding: 0;
+}
+.console .admin-nav-link {
+  flex: 0 0 auto;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  min-height: 2.25rem;
+  display: inline-flex;
+  align-items: center;
+}
+.console .admin-nav-link.is-current {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--white);
+}
+.console .admin-nav-link:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+.console .picture-list { list-style: none; margin: 0; padding: 0; }
+.console .picture-item {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+}
+.console .picture-item:first-child { border-top: 0; }
+.console .picture-thumb { flex: 0 0 64px; }
+.console .picture-thumb .candidate-img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; }
+.console .picture-info { flex: 1 1 auto; min-width: 0; }
+.console .picture-info p { margin: 0.15rem 0; overflow-wrap: anywhere; }
+.console .picture-info code { overflow-wrap: anywhere; word-break: break-all; }
+.console .pictures-card [hidden] { display: none !important; }
+
+.console .picture-thumb:empty { display: none; }
+
+/* --- T291: compact phone layout for the positions editor (UNIBEN palette Option B) ---------------
+   Buttons: one primary (filled violet: Save Ballot), secondary (violet outline), danger (red, only for
+   removing), icon-only buttons (44 px, always named by aria-label). Every touch target is 44 px. */
+.console .editor-position {
+  position: relative;
+  margin: 0 0 0.9rem;
+  padding: 0.7rem 0.75rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+  min-width: 0;
+}
+.console .editor-position [hidden],
+.console .editor-candidate [hidden] { display: none !important; }
+
+.console .pos-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 44px;
+  margin-bottom: 0.4rem;
+}
+.console .pos-name {
+  margin: 0;
+  min-width: 0;
+  font-weight: 700;
+  color: var(--ink);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 0.45rem;
+}
+.console .screen-label {
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: var(--lavender-tint);
+  color: var(--primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.console .pos-tools { flex: 0 0 auto; display: flex; align-items: center; gap: 0.35rem; }
+
+.console .icon-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin: 0;
+  color: var(--primary);
+  background: var(--white);
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.console .icon-btn:hover { background: var(--lavender-tint); border-color: var(--primary); }
+.console .icon-btn:disabled { color: #A8A0B3; border-color: var(--line); background: var(--soft-lavender); cursor: default; }
+.console .icon-btn[aria-expanded="true"] { background: var(--lavender-tint); border-color: var(--primary); }
+.console .icon-btn:focus-visible,
+.console .menu-item:focus-visible,
+.console .editor-pick:focus-within { outline: 3px solid var(--primary); outline-offset: 2px; }
+.console .icon { display: block; }
+
+.console .menu { position: relative; }
+.console .menu-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 30;
+  box-sizing: border-box;
+  width: 16rem;
+  max-width: calc(100vw - 2.5rem);
+  padding: 0.3rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(31, 26, 43, 0.18);
+}
+.console .menu-list { display: flex; flex-direction: column; }
+.console .menu-item {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  font: inherit;
+  font-size: 0.95rem;
+  text-align: left;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.console .menu-item:hover { background: var(--lavender-tint); }
+.console .menu-item:disabled { color: #8F879B; cursor: default; background: transparent; }
+.console .menu-item.menu-danger { color: var(--warning-red); font-weight: 600; }
+.console .menu-item.menu-danger:hover { background: var(--warning-red-tint); }
+.console .menu-confirm { padding: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.console .menu-confirm p { flex: 1 0 100%; margin: 0; font-size: 0.95rem; }
+.console .menu-confirm .btn { flex: 1 1 auto; min-height: 44px; }
+
+.console .field-label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--muted-plum); }
+.console .field-label input { display: block; width: 100%; box-sizing: border-box; min-height: 44px; margin-top: 0.2rem; font-weight: 400; }
+
+.console .editor-candidates { display: flex; flex-direction: column; gap: 0.45rem; margin: 0.5rem 0; }
+.console .editor-candidate {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem;
+  background: var(--soft-lavender);
+  border-radius: 10px;
+}
+.console .editor-pick { position: relative; margin: 0; }
+.console .editor-pick input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  clip: rect(0 0 0 0);
+}
+.console .editor-tile {
+  display: block;
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.console .editor-thumb {
+  display: block;
+  box-sizing: border-box;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1.5px dashed var(--muted-plum);
+  background: var(--white);
+  position: relative;
+}
+.console .editor-thumb:empty::before,
+.console .editor-thumb:empty::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: var(--muted-plum);
+  border-radius: 1px;
+  transform: translate(-50%, -50%);
+}
+.console .editor-thumb:empty::before { width: 16px; height: 2px; }
+.console .editor-thumb:empty::after { width: 2px; height: 16px; }
+.console .editor-thumb:not(:empty) { border: 0; }
+.console .editor-thumb .candidate-img { display: block; width: 48px; height: 48px; object-fit: cover; }
+.console .tile-warn { display: none; }
+.console .has-problem .tile-warn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  right: -5px;
+  top: -5px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--warning-red);
+  color: var(--white);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.console .has-problem .editor-thumb { border-color: var(--warning-red); }
+.console .editor-name { display: block; min-width: 0; margin: 0; }
+.console .editor-name input { display: block; width: 100%; box-sizing: border-box; min-height: 44px; margin: 0; }
+.console .editor-candidate .menu .icon-btn { border-color: transparent; background: transparent; }
+.console .editor-candidate .menu .icon-btn:hover,
+.console .editor-candidate .menu .icon-btn[aria-expanded="true"] { background: var(--white); border-color: var(--line); }
+.console .editor-note,
+.console .code-prompt { grid-column: 1 / -1; }
+.console .editor-note { margin: 0.1rem 0.2rem 0.15rem; font-size: 0.85rem; color: var(--muted-plum); }
+.console .has-problem .editor-note { color: var(--warning-red); }
+.console .editor-note:empty { display: none; }
+
+.console .btn-add { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; margin: 0.2rem 0 0; }
+.console #ballot-editor > .btn-add { margin: 0.2rem 0 0.6rem; }
+.console .code-hint { margin: 0 0 0.4rem; font-size: 0.85rem; }
+
+.console .code-field { margin: 0; flex: 0 0 auto; }
+.console .code-field label { display: block; font-size: 0.75rem; font-weight: 600; color: var(--muted-plum); }
+.console .code-field input { display: block; width: 7.5rem; max-width: 100%; box-sizing: border-box; min-height: 44px; margin: 0; }
+.console .code-field.code-needed input { border: 2px solid var(--primary); }
+.console .save-bar { display: flex; align-items: flex-end; gap: 0.6rem; }
+.console .save-bar .btn { flex: 1 1 auto; width: auto; min-height: 44px; }
+
+/* Phones: the code field and Save Ballot stay at the bottom edge while the form is on screen. The bar
+   takes its own room in the page flow (sticky, not fixed), so it never covers a field. */
+.console #editor-card { --ed-pad: 1.25rem; }
+@media (max-width: 47.99rem) {
+  .console #editor-card { --ed-pad: 0.75rem; padding: 1rem var(--ed-pad); }
+  .console .editor-position { padding: 0.6rem 0.6rem 0.7rem; }
+  .console .save-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    margin: 0.5rem calc(-1 * var(--ed-pad)) calc(-1 * var(--ed-pad));
+    padding: 0.55rem var(--ed-pad) calc(0.55rem + env(safe-area-inset-bottom, 0px));
+    background: var(--white);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -4px 14px rgba(31, 26, 43, 0.08);
+  }
+}
+@media (min-width: 48rem) {
+  .console .code-hint { max-width: 40rem; }
+  .console .save-bar .btn { flex: 0 0 auto; min-width: 12rem; }
+}
+.console .code-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem;
+  margin: 0.2rem 0;
+}
+.console .code-prompt label { display: block; font-weight: 600; font-size: 0.85rem; }
+.console .code-prompt input { display: block; width: 100%; max-width: 10rem; min-height: 44px; box-sizing: border-box; }
+.console .code-prompt .btn { min-height: 44px; }
+
+/* --- T292: the Screens card (ordering and linking of positions; no screen controls on the position cards) --- */
+.console .screens-card {
+  margin: 0 0 0.9rem;
+  padding: 0.7rem 0.7rem 0.8rem;
+  background: var(--soft-lavender);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.console .screens-card h3 { margin: 0 0 0.25rem; font-size: 1.05rem; color: var(--primary); }
+.console .screens-card > p { margin: 0 0 0.6rem; font-size: 0.88rem; }
+.console .screens-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.console .screen-box {
+  margin: 0;
+  padding: 0.3rem 0.45rem 0.45rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.console .screen-box.is-joined { border: 2px solid var(--primary); background: var(--white); }
+.console .screen-box-label { margin: 0 0 0.15rem 0.1rem; font-size: 0.78rem; font-weight: 700; color: var(--primary); }
+.console .screen-rows { list-style: none; margin: 0; padding: 0; }
+.console .screen-row { display: flex; align-items: center; gap: 0.4rem; min-height: 44px; }
+.console .row-num {
+  flex: 0 0 1.5rem;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--muted-plum);
+}
+.console .row-title { flex: 1 1 auto; min-width: 0; font-weight: 600; color: var(--ink); }
+.console .trunc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.console .screen-gap, .console .screen-link { display: flex; justify-content: center; list-style: none; }
+.console .screen-gap { margin: 0; padding: 0.1rem 0; }
+.console .screen-link { margin: 0; padding: 0; }
+.console .link-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0 0.8rem;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--primary);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.console .link-toggle:hover { background: var(--lavender-tint); }
+.console .link-toggle:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.console .link-toggle .link-verb { flex: 0 0 auto; white-space: pre; margin-right: -0.2rem; }
+.console .link-toggle .trunc { min-width: 0; }
+.console .link-mark {
+  flex: 0 0 auto;
+  width: 0.9rem;
+  height: 1.1rem;
+  border-radius: 3px;
+  border: 2px dashed var(--muted-plum);
+  box-sizing: border-box;
+}
+.console .link-toggle.is-joined .link-mark { border: 0; background: var(--primary); width: 4px; border-radius: 2px; margin: 0 0.25rem; }
+.js .console .screens-card { display: block; }
+
+/* --- T295: the authenticator code beside the action it belongs to (lifecycle, settings, roster, ballot freeze) --- */
+.console .code-field.code-inline { margin: 0.6rem 0 0.9rem; }
+.console .code-field.code-inline small { display: block; margin-top: 0.3rem; }
+.console .code-note {
+  margin: 0 0 0.5rem;
+  padding: 0.5rem 0.7rem;
+  font-weight: 600;
+  color: var(--warning-red);
+  background: var(--warning-red-tint);
+  border-left: 4px solid var(--warning-red);
+  border-radius: 6px;
+}
+
+/* Choose a picture already on the server (candidate row). */
+.console .picture-chooser { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; width: 100%; }
+.console .picture-choice { padding: 0.15rem; border: 1px solid var(--border, #ccc); border-radius: 6px; background: transparent; cursor: pointer; }
+
+/* ==========================================================================
+   DESIGN TOKENS v1 ("--ds-" prefix). Added with the voter login restyle; additive only: nothing above
+   uses them, and no earlier rule was changed. Other pages may adopt them later.
+   Colours marked (approx.) were sampled from the login mockup image (JPEG, scaled), so they are close
+   but not exact. Contrast ratios computed (WCAG): white on hero 6.9:1 (top) to 10.9:1 (bottom); ink on
+   card 16.2:1; muted plum on card 7.0:1 and on page 6.1:1; placeholder on white 5.6:1; error red on its
+   tint 6.0:1; white on button violet 10.1:1; input border on white 3.8:1 (the mockup's paler border was
+   1.4:1, below the 3:1 minimum for a form control edge, so it was darkened on purpose).
+   ========================================================================== */
+:root {
+  /* colour */
+  --ds-hero-top: #A002A2;        /* (approx.) hero gradient start */
+  --ds-hero-bottom: #6E0A6C;     /* (approx.) hero gradient end */
+  --ds-gold: #E3CA94;            /* (approx.) accent line; never used for text */
+  --ds-gold-deep: #D6B97F;       /* (approx.) rule under the hero */
+  --ds-page-bg: #EBEAF0;         /* (approx.) page behind the card */
+  --ds-page-dot: rgba(65, 58, 115, 0.10);
+  --ds-card-bg: #FAFAFC;         /* (approx.) card */
+  --ds-card-line: #E4E1EC;
+  --ds-ink: var(--ink);          /* existing palette */
+  --ds-ink-muted: var(--muted-plum);
+  --ds-primary: var(--convocation-violet); /* existing palette; mockup button is about #3E3C6E */
+  --ds-primary-hover: var(--violet-hover);
+  --ds-field-line: #857F99;      /* input border; deliberately darker than the mockup for 3:1 contrast */
+  --ds-placeholder: #6B6479;
+  --ds-on-hero: #FFFFFF;
+  --ds-danger: var(--warning-red);
+  --ds-danger-tint: var(--warning-red-tint);
+  --ds-danger-line: var(--red-line);
+  --ds-info-tint: var(--lavender-tint);
+  --ds-info-line: var(--line);
+  /* spacing (rem) */
+  --ds-space-1: 0.25rem;
+  --ds-space-2: 0.5rem;
+  --ds-space-3: 0.75rem;
+  --ds-space-4: 1rem;
+  --ds-space-5: 1.5rem;
+  --ds-space-6: 2rem;
+  --ds-space-7: 3rem;
+  /* radii */
+  --ds-radius-sm: 10px;
+  --ds-radius-md: 14px;
+  --ds-radius-lg: 24px;
+  /* type scale */
+  --ds-text-base: 1.0625rem;
+  --ds-text-input: 1.125rem;     /* above 16px so phones do not zoom into the field */
+  --ds-text-title: 1.75rem;
+  --ds-text-heading: 2rem;
+  /* shadows */
+  --ds-shadow-card: 0 2px 4px rgba(31, 26, 43, 0.05), 0 18px 40px rgba(65, 58, 115, 0.14);
+  --ds-shadow-button: 0 10px 20px rgba(65, 58, 115, 0.28);
+  --ds-shadow-logo: 0 4px 12px rgba(0, 0, 0, 0.25);
+  --ds-focus-ring: 0 0 0 4px rgba(65, 58, 115, 0.22);
+}
+
+/* ==========================================================================
+   VOTER LOGIN restyle. Every rule below is gated on body.entry:has(form[action="/login"]): only the
+   voter login page has that form, so /not-open, /admin/login and /admin/step-up (also body.entry) and
+   every other page are untouched. A browser without :has() ignores this whole block and shows the
+   previous look. Presentation only: no markup, no script, no image, no external request.
+   ========================================================================== */
+body.entry:has(form[action="/login"]) {
+  padding: 0;
+  background-color: var(--ds-page-bg);
+  background-image: radial-gradient(var(--ds-page-dot) 1px, transparent 1.5px);
+  background-size: 28px 28px;
+}
+
+body.entry:has(form[action="/login"]) .site-header {
+  margin: 0;
+  padding: var(--ds-space-6) min(var(--ds-space-4), 5vw) 4.5rem;
+  background: linear-gradient(170deg, var(--ds-hero-top), var(--ds-hero-bottom));
+  border-bottom: 4px solid var(--ds-gold-deep);
+}
+
+body.entry:has(form[action="/login"]) .site-title {
+  max-width: 28rem;
+  gap: 16px; /* px on purpose: the logo is decorative and must not take space from the text at large text sizes */
+  color: var(--ds-on-hero);
+  font-size: var(--ds-text-title);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0;
+}
+
+body.entry:has(form[action="/login"]) .site-logo {
+  width: 56px;
+  height: 56px;
+  padding: 6px;
+  background: #FFFFFF;
+  border-radius: 16px;
+  box-shadow: var(--ds-shadow-logo);
+}
+
+body.entry:has(form[action="/login"]) .main-content {
+  max-width: 30rem;
+  margin: -3rem auto 0;
+  padding: 0 min(var(--ds-space-4), 5vw) var(--ds-space-5);
+  justify-content: flex-start;
+}
+
+body.entry:has(form[action="/login"]) .card {
+  padding: var(--ds-space-6) min(var(--ds-space-5), 7vw);
+  background: var(--ds-card-bg);
+  border: 1px solid var(--ds-card-line);
+  border-top: 4px solid var(--ds-gold);
+  border-radius: var(--ds-radius-lg);
+  box-shadow: var(--ds-shadow-card);
+}
+
+body.entry:has(form[action="/login"]) .card h2 {
+  margin-bottom: var(--ds-space-2);
+  color: var(--ds-primary);
+  font-size: var(--ds-text-heading);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+body.entry:has(form[action="/login"]) .card h2::before {
+  content: "";
+  display: block;
+  width: 48px;
+  height: 4px;
+  margin-bottom: var(--ds-space-4);
+  background: var(--ds-primary);
+  border-radius: 2px;
+}
+
+body.entry:has(form[action="/login"]) .card .text-muted {
+  margin-bottom: var(--ds-space-5);
+  color: var(--ds-ink-muted);
+  font-size: var(--ds-text-base);
+}
+
+body.entry:has(form[action="/login"]) label {
+  margin-bottom: var(--ds-space-2);
+  color: var(--ds-ink);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+body.entry:has(form[action="/login"]) input[type="text"] {
+  min-height: 3.5rem;
+  padding: 0.75rem var(--ds-space-4);
+  font-size: var(--ds-text-input);
+  letter-spacing: 0.02em;
+  background: #FFFFFF;
+  border: 2px solid var(--ds-field-line);
+  border-radius: var(--ds-radius-md);
+}
+
+body.entry:has(form[action="/login"]) input[type="text"]::placeholder {
+  color: var(--ds-placeholder);
+  opacity: 1;
+}
+
+body.entry:has(form[action="/login"]) input[type="text"]:focus {
+  border-color: var(--ds-primary);
+  outline: 2px solid var(--ds-primary);
+  outline-offset: 0;
+  box-shadow: var(--ds-focus-ring);
+}
+
+body.entry:has(form[action="/login"]) .form-group .alert-error {
+  margin-top: var(--ds-space-3);
+}
+
+body.entry:has(form[action="/login"]) .alert {
+  padding: var(--ds-space-3) var(--ds-space-4);
+  border-radius: var(--ds-radius-sm);
+  border-left-width: 4px;
+  font-size: var(--ds-text-base);
+  font-weight: 600;
+}
+
+body.entry:has(form[action="/login"]) .alert-error {
+  background-color: var(--ds-danger-tint);
+  border-color: var(--ds-danger-line);
+  border-left-color: var(--ds-danger);
+  color: var(--ds-danger);
+}
+
+body.entry:has(form[action="/login"]) .alert-info {
+  background-color: var(--ds-info-tint);
+  border-color: var(--ds-info-line);
+  border-left-color: var(--ds-primary);
+  color: var(--ds-primary);
+}
+
+body.entry:has(form[action="/login"]) .btn {
+  min-height: 3.5rem;
+  font-size: var(--ds-text-input);
+  font-weight: 700;
+  border-radius: var(--ds-radius-md);
+  box-shadow: var(--ds-shadow-button);
+}
+
+body.entry:has(form[action="/login"]) .btn:hover {
+  background-color: var(--ds-primary-hover);
+}
+
+body.entry:has(form[action="/login"]) .btn:focus-visible {
+  outline: 3px solid var(--ds-primary);
+  outline-offset: 3px;
+}
+
+body.entry:has(form[action="/login"]) .site-footer {
+  max-width: 30rem;
+  padding: var(--ds-space-4) min(var(--ds-space-4), 5vw) var(--ds-space-5);
+  border-top: 0;
+  color: var(--ds-ink-muted);
+  font-size: 1rem;
+}
+
+@media (min-width: 48rem) {
+  body.entry:has(form[action="/login"]) .site-header {
+    padding: var(--ds-space-7) min(var(--ds-space-5), 5vw) 5.5rem;
+  }
+
+  body.entry:has(form[action="/login"]) .site-title {
+    max-width: 34rem;
+    font-size: 2.25rem;
+  }
+
+  body.entry:has(form[action="/login"]) .site-logo {
+    width: 72px;
+    height: 72px;
+  }
+
+  body.entry:has(form[action="/login"]) .main-content {
+    max-width: 38rem;
+    margin-top: -3.5rem;
+  }
+
+  body.entry:has(form[action="/login"]) .card {
+    padding: 2.5rem min(2.5rem, 7vw);
+  }
+
+  body.entry:has(form[action="/login"]) .site-footer {
+    max-width: 38rem;
+  }
+}
+
+/* Large text (browser text size 150% to 300%) and narrow phones: the title span is a flex item whose
+   default min-width is its longest word, which pushed the header past the viewport; the alert and card
+   text had no way to break a long word. Let them shrink and, as a last resort, break inside a word. */
+body.entry:has(form[action="/login"]) .site-title span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+body.entry:has(form[action="/login"]) .alert,
+body.entry:has(form[action="/login"]) .card h2,
+body.entry:has(form[action="/login"]) .card .text-muted,
+body.entry:has(form[action="/login"]) label,
+body.entry:has(form[action="/login"]) .btn,
+body.entry:has(form[action="/login"]) .site-footer p {
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================================================
+   VOTER BALLOT restyle (ballot-redesign-1). Every rule below is gated on body:has(#ballot-section):
+   only the voter ballot page (voter/ballot.html) has that element, so the no-script review page, the
+   done, already-voted, closed, results, verify, error and entry pages and every admin page are
+   untouched. A browser without :has() ignores this whole block and shows the previous ballot look,
+   which works in full. Presentation only: no markup, no script, no image, no external request, no
+   visible text from CSS (each ::before has empty content). Reuses the --ds- tokens of the login
+   restyle unchanged; its own tokens use the --bal- prefix. The JavaScript sets no styles: it toggles
+   .hidden, .is-current, .screen-seg-{current,completed,later} and the disabled property, and every
+   selected or disabled look here follows those or the radio's own :checked state.
+   Contrast (WCAG, measured from computed styles): ink on tile 16.9:1, on selected tile 14.6:1; muted
+   plum on card 7.0:1; violet on white 10.1:1; white on violet 10.1:1; green on its tint 8.7:1; ink on
+   gold tint 15.7:1; white on the header and review band 6.9:1 or more; selected tile edge (violet) on
+   card 9.7:1; unselected tile and later-segment edge on card 3.7:1, on page background 3.2:1.
+   ========================================================================== */
+:root {
+  --bal-tile-line: var(--ds-field-line); /* unselected choice edge: the login field border, 3.7:1 on the card */
+  --bal-selected-bg: #F1ECF7;      /* chosen tile; ink on it 14.6:1 */
+  --bal-gold-tint: #FBF6EA;        /* unopposed note panel; ink on it 15.7:1 */
+  --bal-tap: 3rem;                 /* minimum height of every tappable control (48px at 100%) */
+  --bal-shadow-tile: 0 6px 16px rgba(65, 58, 115, 0.16);
+  --bal-shadow-current: 4px 4px 0 var(--ds-primary);
+}
+
+body:has(#ballot-section) {
+  padding: 0;
+  font-size: var(--ds-text-base);
+  background-color: var(--ds-page-bg);
+  background-image: radial-gradient(var(--ds-page-dot) 1px, transparent 1.5px);
+  background-size: 28px 28px;
+}
+
+/* --- Header band (same treatment as the login page) --- */
+body:has(#ballot-section) .site-header {
+  max-width: none;
+  margin: 0;
+  padding: var(--ds-space-5) min(var(--ds-space-4), 5vw) 4rem;
+  background: linear-gradient(170deg, var(--ds-hero-top), var(--ds-hero-bottom));
+  border-bottom: 4px solid var(--ds-gold-deep);
+}
+
+body:has(#ballot-section) .site-title {
+  max-width: 40rem;
+  margin: 0 auto;
+  gap: 14px; /* px on purpose: the logo is decorative and must not take space from the text at large sizes */
+  color: var(--ds-on-hero);
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+
+body:has(#ballot-section) .site-title span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+body:has(#ballot-section) .site-logo {
+  width: 48px;
+  height: 48px;
+  padding: 5px;
+  background: #FFFFFF;
+  border-radius: 14px;
+  box-shadow: var(--ds-shadow-logo);
+}
+
+body:has(#ballot-section) .main-content {
+  max-width: 40rem;
+  margin: -2.75rem auto 0;
+  padding: 0 min(var(--ds-space-4), 5vw);
+}
+
+body:has(#ballot-section) .site-footer {
+  max-width: 40rem;
+  margin-top: var(--ds-space-4);
+  padding: var(--ds-space-4) min(var(--ds-space-4), 5vw) var(--ds-space-5);
+  border-top: 0;
+  color: var(--ds-ink-muted);
+  font-size: 1rem;
+}
+
+/* --- Cards --- */
+body:has(#ballot-section) .card {
+  margin-bottom: var(--ds-space-4);
+  padding: var(--ds-space-5) min(var(--ds-space-5), 5vw);
+  background: var(--ds-card-bg);
+  border: 1px solid var(--ds-card-line);
+  border-radius: var(--ds-radius-lg);
+  box-shadow: var(--ds-shadow-card);
+}
+
+body:has(#ballot-section) .position-card {
+  border-top: 4px solid var(--ds-gold);
+}
+
+body:has(#ballot-section) .position-card h2 {
+  margin-bottom: var(--ds-space-2);
+  font-size: 1.5rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+body:has(#ballot-section) .position-card h2::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 0.95em;
+  margin-right: 0.55rem;
+  vertical-align: -0.1em;
+  background: var(--uniben-purple);
+  border-radius: 3px;
+}
+
+body:has(#ballot-section) .position-card .text-muted {
+  color: var(--ds-ink-muted);
+  font-size: 1rem;
+}
+
+body:has(#ballot-section) .position-card .text-muted,
+body:has(#ballot-section) .unopposed-note,
+body:has(#ballot-section) .alert,
+body:has(#ballot-section) .screen-hint {
+  overflow-wrap: anywhere;
+}
+
+body:has(#ballot-section) .unopposed-note {
+  margin: var(--ds-space-3) 0;
+  padding: var(--ds-space-3) var(--ds-space-4);
+  background: var(--bal-gold-tint);
+  border-left: 4px solid var(--ds-gold-deep);
+  border-radius: var(--ds-radius-sm);
+  color: var(--ds-ink);
+}
+
+/* --- Identity banner: a white strip that overlaps the header band like the login card --- */
+body:has(#ballot-section) .voter-identity {
+  position: relative;
+  margin-bottom: var(--ds-space-3);
+  padding: var(--ds-space-2) var(--ds-space-2) var(--ds-space-2) var(--ds-space-4);
+  background: var(--ds-card-bg);
+  border: 1px solid var(--ds-card-line);
+  border-radius: var(--ds-radius-lg);
+  box-shadow: var(--ds-shadow-card);
+}
+
+body:has(#ballot-section) .voter-identity-text {
+  min-width: 0;
+  color: var(--ds-ink-muted);
+}
+
+body:has(#ballot-section) .voter-identity-text strong {
+  color: var(--ds-ink);
+}
+
+body:has(#ballot-section) .voter-identity .btn {
+  width: auto;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.1rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 2px var(--ds-primary);
+}
+
+/* --- Timer: a sticky pill; its warning turns the pill red as well as showing the words --- */
+body:has(#ballot-section) .voting-timer {
+  top: var(--ds-space-2);
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 var(--ds-space-4);
+  padding: var(--ds-space-2) var(--ds-space-4);
+  background: #FFFFFF;
+  border: 1px solid var(--ds-card-line);
+  border-radius: var(--ds-radius-md);
+  box-shadow: 0 6px 18px rgba(65, 58, 115, 0.14);
+  font-size: 1rem;
+}
+
+body:has(#ballot-section) .voting-timer-text {
+  color: var(--ds-ink-muted);
+}
+
+body:has(#ballot-section) .voting-timer-text::before {
+  content: "";
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 0.5rem;
+  vertical-align: 0.1em;
+  background: var(--uniben-purple);
+  border-radius: 50%;
+}
+
+body:has(#ballot-section) #voting-timer-remaining {
+  color: var(--ds-primary);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+body:has(#ballot-section) .voting-timer:has(#voting-timer-warning:not(.hidden)) {
+  border: 2px solid var(--ds-danger);
+  background: var(--ds-danger-tint);
+}
+
+body:has(#ballot-section) .voting-timer:has(#voting-timer-warning:not(.hidden)) .voting-timer-text::before {
+  background: var(--ds-danger);
+}
+
+body:has(#ballot-section) .voting-timer-warning {
+  overflow-wrap: anywhere;
+}
+
+/* Focus moves to a screen (Next, Previous, a progress segment, a server error): keep its top clear of
+   the sticky timer. */
+body:has(#ballot-section) .ballot-screen,
+body:has(#ballot-section) .position-card {
+  scroll-margin-top: 6rem;
+}
+
+/* --- Progress segments: one box per screen, no numbers (counts must never show) --- */
+body:has(#ballot-section) .screen-progress {
+  margin-bottom: var(--ds-space-4);
+  padding: min(var(--ds-space-3), 3vw); /* R2-D5: not rem-only, so segments keep their width at large text */
+  background: var(--ds-card-bg);
+  border: 1px solid var(--ds-card-line);
+  border-radius: var(--ds-radius-lg);
+  box-shadow: var(--ds-shadow-card);
+}
+
+body:has(#ballot-section) .screen-progress-list {
+  gap: min(var(--ds-space-2), 2vw); /* R2-D5 */
+  margin: 0;
+  padding: 0 4px 4px 0; /* room for the current segment's offset shadow */
+}
+
+body:has(#ballot-section) .screen-seg {
+  container-type: inline-size; /* R2-D4: the check mark below is sized against its own segment */
+}
+
+body:has(#ballot-section) .screen-seg-btn {
+  min-height: var(--bal-tap);
+  padding: 0;
+  background: #FFFFFF;
+  border: 2px dashed var(--bal-tile-line);
+  border-radius: var(--ds-radius-sm);
+}
+
+body:has(#ballot-section) .screen-seg-check {
+  font-size: min(1.25rem, 60cqi); /* R2-D4: never wider than its segment at large text */
+  line-height: 1;
+}
+
+/* R3: every segment that does not show its check shows its place in the sequence (1, 2, 3...). The number
+   is generated on the aria-hidden check span and its alternative text is empty, so the buttons' accessible
+   names ("<titles>: <status>") are unchanged. It follows the same class as the check (.screen-seg-completed,
+   set by review.js), so a segment shows the number or the check, never both. Centered over the button
+   (position: relative in the base rule); sized against its own segment so it always fits. A browser that
+   does not understand the "/ alt" form drops the declaration and shows no number. */
+body:has(#ballot-section) .screen-progress-list {
+  counter-reset: bal-seg;
+}
+
+body:has(#ballot-section) .screen-seg {
+  counter-increment: bal-seg;
+}
+
+body:has(#ballot-section) .screen-seg-check::before {
+  content: counter(bal-seg) / "";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  visibility: visible;
+  color: var(--ds-ink-muted);
+  font-size: min(1.125rem, 45cqi);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1;
+}
+
+body:has(#ballot-section) .screen-seg-current .screen-seg-check::before {
+  color: var(--ds-primary);
+}
+
+body:has(#ballot-section) .screen-seg-completed .screen-seg-check::before {
+  content: none;
+}
+
+body:has(#ballot-section) .screen-seg-btn:disabled {
+  opacity: 1;
+  background: var(--ds-page-bg);
+}
+
+body:has(#ballot-section) .screen-seg-completed .screen-seg-btn {
+  background: var(--green-tint);
+  border: 2px solid var(--signboard-green);
+}
+
+body:has(#ballot-section) .screen-seg-current .screen-seg-btn {
+  background: #FFFFFF;
+  border: 3px solid var(--ds-primary);
+  box-shadow: var(--bal-shadow-current);
+}
+
+body:has(#ballot-section) .screen-seg-btn:focus-visible {
+  outline: 3px solid var(--ds-primary);
+  outline-offset: 3px;
+}
+
+body:has(#ballot-section) .screen-hint {
+  margin: 0 0 var(--ds-space-4);
+  padding: var(--ds-space-3) var(--ds-space-4);
+  background: var(--ds-info-tint);
+  border-left: 4px solid var(--ds-primary);
+  border-radius: var(--ds-radius-sm);
+  color: var(--ds-primary);
+  font-weight: 600;
+}
+
+/* --- Choices: one tile per candidate; the native radio stays the control --- */
+body:has(#ballot-section) .choice-list {
+  gap: var(--ds-space-3);
+  margin-top: var(--ds-space-3);
+}
+
+body:has(#ballot-section) .choice-label {
+  flex-wrap: wrap;
+  gap: var(--ds-space-3);
+  min-height: 3.5rem;
+  margin: 0;
+  padding: var(--ds-space-3) var(--ds-space-4);
+  background: #FFFFFF;
+  border: 2px solid var(--bal-tile-line);
+  border-radius: var(--ds-radius-md);
+  font-weight: 700;
+}
+
+/* Hover only where a pointer can hover: on a phone :hover sticks to the last tapped tile, which must
+   never look chosen. The base rule's lavender hover is cancelled here for the same reason. */
+body:has(#ballot-section) .choice-label:hover {
+  background: #FFFFFF;
+}
+
+@media (hover: hover) {
+  body:has(#ballot-section) .choice-label:hover {
+    border-color: var(--ds-primary);
+  }
+}
+
+body:has(#ballot-section) .choice-label input[type="radio"] {
+  flex: 0 0 auto;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  accent-color: var(--ds-primary);
+  border-radius: 50%; /* the base input:focus outline follows the round radio instead of a square */
+  outline-offset: 2px;
+}
+
+/* Pictures in px on purpose: at 200-300% text a rem-sized picture would leave the name no room. */
+body:has(#ballot-section) .choice-label .candidate-img {
+  width: 72px;
+  height: 72px;
+  margin: 0;
+  border-radius: var(--ds-radius-md);
+  box-shadow: 0 2px 6px rgba(31, 26, 43, 0.15);
+}
+
+/* The name keeps at least 8rem beside the radio (and picture); when that does not fit (a narrow phone
+   with a picture, or large text) it moves to its own full-width line under them instead of a sliver of
+   a column. 8rem grows with the text size, so the check holds at 150-300% text too. */
+body:has(#ballot-section) .choice-label .choice-text {
+  flex: 1 1 8rem;
+  color: var(--ds-ink);
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+
+/* Selected: violet edge three pixels wide, tinted tile and a raised shadow, so the choice reads
+   without relying on colour alone (the edge also gets thicker). Padding shrinks by the extra pixel
+   so the tile does not jump. */
+body:has(#ballot-section) .choice-label:has(input[type="radio"]:checked) {
+  padding: calc(var(--ds-space-3) - 1px) calc(var(--ds-space-4) - 1px);
+  background: var(--bal-selected-bg);
+  border: 3px solid var(--ds-primary);
+  box-shadow: var(--bal-shadow-tile);
+}
+
+body:has(#ballot-section) .choice-label:has(input[type="radio"]:focus-visible) {
+  outline: 3px solid var(--ds-primary);
+  outline-offset: 3px;
+}
+
+body:has(#ballot-section) .choice-label:has(input[aria-invalid="true"]) {
+  border-color: var(--ds-danger);
+}
+
+body:has(#ballot-section) .choice-locked,
+body:has(#ballot-section) .choice-locked:hover {
+  background: var(--bal-selected-bg);
+}
+
+body:has(#ballot-section) .position-card .alert-error {
+  margin: var(--ds-space-3) 0;
+}
+
+/* --- Alerts --- */
+body:has(#ballot-section) .alert {
+  padding: var(--ds-space-3) var(--ds-space-4);
+  border-radius: var(--ds-radius-sm);
+  border-left-width: 4px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+body:has(#ballot-section) .alert-error {
+  background-color: var(--ds-danger-tint);
+  border-color: var(--ds-danger-line);
+  border-left-color: var(--ds-danger);
+  color: var(--ds-danger);
+}
+
+/* --- Buttons --- */
+body:has(#ballot-section) .screen-actions .btn,
+body:has(#ballot-section) .review-actions .btn {
+  overflow-wrap: anywhere; /* R2-D1: last resort for one very long word at large text */
+  min-height: 3.5rem;
+  font-size: var(--ds-text-input);
+  font-weight: 700;
+  border-radius: var(--ds-radius-md);
+}
+
+body:has(#ballot-section) .screen-actions .btn:not(.btn-secondary),
+body:has(#ballot-section) .review-actions .btn:not(.btn-secondary) {
+  box-shadow: var(--ds-shadow-button);
+}
+
+body:has(#ballot-section) .btn:focus-visible {
+  outline: 3px solid var(--ds-primary);
+  outline-offset: 3px;
+}
+
+/* Next and Check Choices start disabled until a screen is complete; they now look it. */
+body:has(#ballot-section) .btn:disabled,
+body:has(#ballot-section) .btn:disabled:hover {
+  color: var(--ds-ink-muted);
+  background-color: var(--ds-page-bg);
+  box-shadow: inset 0 0 0 2px var(--bal-tile-line);
+  cursor: not-allowed;
+}
+
+/* --- On-page review (built by review.js inside #review-section) --- */
+body:has(#ballot-section) #review-section .card {
+  overflow: hidden;
+  padding-top: 0;
+  border-top: 0;
+}
+
+body:has(#ballot-section) #review-section h2,
+body:has(#ballot-section) #review-section h2 + .text-muted {
+  margin-right: calc(-1 * min(var(--ds-space-5), 5vw));
+  margin-left: calc(-1 * min(var(--ds-space-5), 5vw));
+  padding-right: min(var(--ds-space-5), 5vw);
+  padding-left: min(var(--ds-space-5), 5vw);
+  background: linear-gradient(90deg, var(--ds-hero-top), var(--ds-hero-bottom));
+  color: var(--ds-on-hero);
+}
+
+body:has(#ballot-section) #review-section h2 {
+  margin-bottom: 0;
+  padding-top: var(--ds-space-5);
+  padding-bottom: var(--ds-space-2);
+  font-size: 1.75rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+body:has(#ballot-section) #review-section h2 + .text-muted {
+  margin-bottom: var(--ds-space-5);
+  padding-bottom: var(--ds-space-5);
+  border-bottom: 4px solid var(--ds-gold-deep);
+  font-size: 1rem;
+}
+
+/* Each review row stacks (picture, position, name, mark, Change) and becomes [picture | text | Change]
+   only when the list is at least 17rem wide. A container query in rem follows the text size as well as
+   the screen, so a phone at 150-300% text keeps the stacked row instead of a one-letter-wide column. */
+body:has(#ballot-section) .review-list {
+  gap: var(--ds-space-3);
+  container: bal-review / inline-size;
+}
+
+body:has(#ballot-section) .review-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  row-gap: 0.15rem;
+  padding: var(--ds-space-3) min(var(--ds-space-4), 4vw); /* R2-D2: room for the Change pill at large text */
+  background: #FFFFFF;
+  border: 1px solid var(--ds-card-line);
+  border-radius: var(--ds-radius-md);
+}
+
+body:has(#ballot-section) .review-item > * {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+body:has(#ballot-section) .review-item > .candidate-img {
+  width: 64px;
+  height: 64px;
+  margin: 0 0 var(--ds-space-2);
+  border-radius: var(--ds-radius-md);
+}
+
+body:has(#ballot-section) .review-item > strong {
+  color: var(--ds-ink-muted);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+body:has(#ballot-section) .review-item > strong + span {
+  color: var(--ds-ink);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+body:has(#ballot-section) .review-item > .unopposed-mark {
+  justify-self: start;
+  margin-top: 0.2rem;
+  padding: 0 0.6rem;
+  background: var(--bal-gold-tint);
+  border: 1px solid var(--ds-gold-deep);
+  border-radius: 999px;
+  color: var(--ds-ink);
+  font-size: 0.9375rem;
+  font-style: normal;
+  font-weight: 600;
+  max-width: 100%;
+  overflow-wrap: break-word; /* whole word while it fits; breaks only when a line cannot hold it */
+}
+
+body:has(#ballot-section) .review-item > .review-flag {
+  color: var(--ds-danger);
+  font-size: 1.125rem;
+}
+
+body:has(#ballot-section) .review-item > .review-change {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  margin: var(--ds-space-2) 0 0;
+  padding: 0 min(1rem, 4vw);
+  border: 2px solid var(--ds-primary);
+  border-radius: 999px;
+  color: var(--ds-primary);
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  white-space: normal; /* R2-D2: wraps inside the pill rather than spilling out of it and its row */
+}
+
+body:has(#ballot-section) .review-item > .review-change:hover {
+  background: var(--bal-selected-bg);
+}
+
+body:has(#ballot-section) .review-item > .review-change:focus-visible {
+  outline: 3px solid var(--ds-primary);
+  outline-offset: 3px;
+}
+
+@container bal-review (min-width: 17rem) {
+  body:has(#ballot-section) .review-item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--ds-space-3);
+  }
+
+  body:has(#ballot-section) .review-item:has(> .candidate-img) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  body:has(#ballot-section) .review-item > * {
+    grid-column: 1;
+  }
+
+  body:has(#ballot-section) .review-item:has(> .candidate-img) > * {
+    grid-column: 2;
+  }
+
+  body:has(#ballot-section) .review-item > .candidate-img {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    margin: 0;
+  }
+
+  body:has(#ballot-section) .review-item > .review-change {
+    grid-column: -2;
+    grid-row: 1 / span 2;
+    margin-top: 0;
+  }
+
+  /* R2-D3: the mark runs under the name and the Change pill, not in the narrow middle column only. */
+  body:has(#ballot-section) .review-item > .unopposed-mark {
+    grid-column: 1 / -1;
+  }
+
+  body:has(#ballot-section) .review-item:has(> .candidate-img) > .unopposed-mark {
+    grid-column: 2 / -1;
+  }
+}
+
+body:has(#ballot-section) .review-incomplete {
+  padding-left: var(--ds-space-4);
+  background: var(--ds-danger-tint);
+  border: 2px solid var(--ds-danger);
+}
+
+@media (min-width: 48rem) {
+  body:has(#ballot-section) .site-header {
+    padding: var(--ds-space-6) var(--ds-space-5) 4.5rem;
+  }
+
+  body:has(#ballot-section) .site-title {
+    font-size: 1.75rem;
+  }
+
+  body:has(#ballot-section) .site-logo {
+    width: 56px;
+    height: 56px;
+  }
+
+  body:has(#ballot-section) .main-content {
+    margin-top: -3rem;
+  }
+
+  body:has(#ballot-section) .card {
+    padding: var(--ds-space-6);
+  }
+
+  body:has(#ballot-section) #review-section h2,
+  body:has(#ballot-section) #review-section h2 + .text-muted {
+    margin-right: calc(-1 * var(--ds-space-6));
+    margin-left: calc(-1 * var(--ds-space-6));
+    padding-right: var(--ds-space-6);
+    padding-left: var(--ds-space-6);
+  }
+
+  body:has(#ballot-section) #review-section .card {
+    padding-top: 0;
+  }
+
+  body:has(#ballot-section) .choice-label .candidate-img {
+    width: 88px;
+    height: 88px;
+  }
+
+  body:has(#ballot-section) .screen-actions,
+  body:has(#ballot-section) .review-actions {
+    flex-direction: row;
+    flex-wrap: wrap; /* R2-D1 */
+  }
+
+  body:has(#ballot-section) .screen-actions .btn,
+  body:has(#ballot-section) .review-actions .btn {
+    flex: 1 1 12rem; /* R2-D1: side by side only while each button gets 12rem */
+    min-width: 0;
+  }
+}
+
+/* ==========================================================================
+   VOTER PAGES restyle (voter-pages-style-1). Brings the remaining voter pages into the design
+   language of the login and ballot restyles: polls not open, polls closed (with and without the
+   results link), vote already recorded, vote recorded (done), voter results, the verification page
+   (draft, open, closed and the no-election state) and the no-script review page.
+   Not restyled here: the login and ballot pages (own blocks above), every admin page, and the shared
+   error page (base.html with only an alert). A voter 404 and an admin 404 are byte-identical HTML, so
+   no selector can tell them apart; the error page is left out on purpose so admin error pages stay as
+   they are.
+   Every selector starts with one page guard, a :has() test on structure only that page has (the
+   pages carry no body hook and none was added):
+     not open      body.entry, no form, card > h2 + p without a class
+     closed        no body class, card > h2 + p without a class
+     already voted no body class, card > h2 + .alert-success + p.text-muted (not .mt-1)
+     done          no body class, card > h2 + .alert-success + p.text-muted.mt-1
+     results       no body class, card > form[action="/logout"] directly in the main column
+     review        no body class, form#ballot-form[action="/vote"] > .card > .review-list, and no
+                   #ballot-section (the ballot page)
+     verify        no body class, card > .table-info
+     verify (none) no body class, a single card holding only h2 + p.text-muted
+   Every admin page is body.console or body.entry with a form, so no guard can match one; the login
+   page (body.entry with a form) and the ballot page (#ballot-section) fail every guard as well.
+   tests/test_voter_pages_style_guards.py and tests/test_voter_pages_style_browser.py prove it.
+   A browser without :has() drops every rule here and shows the previous look. Presentation only: no
+   markup, no script, no image, no external request, no text from CSS (each ::before has empty
+   content). Reuses the --ds- and --bal- tokens unchanged; new tokens use the --vp- prefix.
+   Contrast (WCAG, from computed styles): ink on card 16.2:1; muted plum on card 7.0:1; violet on
+   card 9.7:1; white on violet 10.1:1; green on its tint 8.7:1; ink on the lavender code tint 14.9:1;
+   ink on gold badge 11.4:1; white on green badge 10.1:1; white on muted plum badge 7.6:1; white on
+   the header band and review band 6.9:1 or more.
+   ========================================================================== */
+:root {
+  --vp-tap: 2.75rem;               /* minimum height of every tappable control (44px at 100%) */
+  --vp-message-width: 30rem;       /* one-message pages, like the login card */
+  --vp-message-width-wide: 38rem;
+  --vp-content-width: 40rem;       /* results, verify and review, like the ballot */
+  --vp-code-bg: var(--lavender-tint);
+}
+
+/* --- Page, header band and footer (the ballot treatment; not open uses the login one) --- */
+body.entry:not(:has(form)):has(> .main-content > .card > h2 + p:not([class])),
+body:not([class]):has(> .main-content > .card > h2 + p:not([class])),
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted:not(.mt-1)),
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1),
+body:not([class]):has(> .main-content > .card > form[action="/logout"]),
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)),
+body:not([class]):has(> .main-content > .card > .table-info),
+body:not([class]):has(> .main-content > .card:only-child > h2:first-child + p.text-muted:last-child) {
+  padding: 0;
+  font-size: var(--ds-text-base);
+  background-color: var(--ds-page-bg);
+  background-image: radial-gradient(var(--ds-page-dot) 1px, transparent 1.5px);
+  background-size: 28px 28px;
+}
+
+body:not([class]):has(> .main-content > .card > h2 + p:not([class])) .site-header,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted:not(.mt-1)) .site-header,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1) .site-header,
+body:not([class]):has(> .main-content > .card > form[action="/logout"]) .site-header,
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .site-header,
+body:not([class]):has(> .main-content > .card > .table-info) .site-header,
+body:not([class]):has(> .main-content > .card:only-child > h2:first-child + p.text-muted:last-child) .site-header {
+  max-width: none;
+  margin: 0;
+  padding: var(--ds-space-5) min(var(--ds-space-4), 5vw) 4rem;
+  background: linear-gradient(170deg, var(--ds-hero-top), var(--ds-hero-bottom));
+  border-bottom: 4px solid var(--ds-gold-deep);
+}
+
+body.entry:not(:has(form)):has(> .main-content > .card > h2 + p:not([class])) .site-header {
+  margin: 0;
+  padding: var(--ds-space-6) min(var(--ds-space-4), 5vw) 4.5rem;
+  background: linear-gradient(170deg, var(--ds-hero-top), var(--ds-hero-bottom));
+  border-bottom: 4px solid var(--ds-gold-deep);
+}
+
+body:not([class]):has(> .main-content > .card > h2 + p:not([class])) .site-title,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted:not(.mt-1)) .site-title,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1) .site-title,
+body:not([class]):has(> .main-content > .card > form[action="/logout"]) .site-title,
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .site-title,
+body:not([class]):has(> .main-content > .card > .table-info) .site-title,
+body:not([class]):has(> .main-content > .card:only-child > h2:first-child + p.text-muted:last-child) .site-title {
+  max-width: var(--vp-content-width);
+  margin: 0 auto;
+  gap: 14px; /* px on purpose: the logo is decorative and must not take space from the text at large sizes */
+  color: var(--ds-on-hero);
+  font-size: max(var(--ds-text-base), min(1.375rem, 7vw));
+  line-height: 1.2;
+}
+
+body.entry:not(:has(form)):has(> .main-content > .card > h2 + p:not([class])) .site-title {
+  max-width: 28rem;
+  gap: 16px;
+  color: var(--ds-on-hero);
+  font-size: max(1.25rem, min(var(--ds-text-title), 9vw));
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0;
+}
+
+body.entry:not(:has(form)):has(> .main-content > .card > h2 + p:not([class])) .site-title span,
+body:not([class]):has(> .main-content > .card > h2 + p:not([class])) .site-title span,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted:not(.mt-1)) .site-title span,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1) .site-title span,
+body:not([class]):has(> .main-content > .card > form[action="/logout"]) .site-title span,
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .site-title span,
+body:not([class]):has(> .main-content > .card > .table-info) .site-title span,
+body:not([class]):has(> .main-content > .card:only-child > h2:first-child + p.text-muted:last-child) .site-title span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+body:not([class]):has(> .main-content > .card > h2 + p:not([class])) .site-logo,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted:not(.mt-1)) .site-logo,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1) .site-logo,
+body:not([class]):has(> .main-content > .card > form[action="/logout"]) .site-logo,
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .site-logo,
+body:not([class]):has(> .main-content > .card > .table-info) .site-logo,
+body:not([class]):has(> .main-content > .card:only-child > h2:first-child + p.text-muted:last-child) .site-logo {
+  width: 48px;
+  height: 48px;
+  padding: 5px;
+  background: #FFFFFF;
+  border-radius: 14px;
+  box-shadow: var(--ds-shadow-logo);
+}
+
+body.entry:not(:has(form)):has(> .main-content > .card > h2 + p:not([class])) .site-logo {
+  width: 56px;
+  height: 56px;
+  padding: 6px;
+  background: #FFFFFF;
+  border-radius: 16px;
+  box-shadow: var(--ds-shadow-logo);
+}
+
+body:not([class]):has(> .main-content > .card > h2 + p:not([class])) .main-content,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted:not(.mt-1)) .main-content,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1) .main-content,
+body:not([class]):has(> .main-content > .card > form[action="/logout"]) .main-content,
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .main-content,
+body:not([class]):has(> .main-content > .card > .table-info) .main-content,
+body:not([class]):has(> .main-content > .card:only-child > h2:first-child + p.text-muted:last-child) .main-content {
+  max-width: var(--vp-content-width);
+  margin: -2.75rem auto 0;
+  padding: 0 min(var(--ds-space-4), 5vw);
+}
+
+body:not([class]):has(> .main-content > .card > h2 + p:not([class])) .main-content,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted:not(.mt-1)) .main-content,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1) .main-content,
+body:not([class]):has(> .main-content > .card:only-child > h2:first-child + p.text-muted:last-child) .main-content {
+  max-width: var(--vp-message-width);
+}
+
+body.entry:not(:has(form)):has(> .main-content > .card > h2 + p:not([class])) .main-content {
+  max-width: var(--vp-message-width);
+  margin: -3rem auto 0;
+  padding: 0 min(var(--ds-space-4), 5vw) var(--ds-space-5);
+  justify-content: flex-start;
+}
+
+body.entry:not(:has(form)):has(> .main-content > .card > h2 + p:not([class])) .site-footer,
+body:not([class]):has(> .main-content > .card > h2 + p:not([class])) .site-footer,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted:not(.mt-1)) .site-footer,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1) .site-footer,
+body:not([class]):has(> .main-content > .card > form[action="/logout"]) .site-footer,
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .site-footer,
+body:not([class]):has(> .main-content > .card > .table-info) .site-footer,
+body:not([class]):has(> .main-content > .card:only-child > h2:first-child + p.text-muted:last-child) .site-footer {
+  max-width: var(--vp-content-width);
+  margin-top: var(--ds-space-4);
+  padding: var(--ds-space-4) min(var(--ds-space-4), 5vw) var(--ds-space-5);
+  border-top: 0;
+  color: var(--ds-ink-muted);
+  font-size: 1rem;
+}
+
+body.entry:not(:has(form)):has(> .main-content > .card > h2 + p:not([class])) .site-footer,
+body:not([class]):has(> .main-content > .card > h2 + p:not([class])) .site-footer,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted:not(.mt-1)) .site-footer,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1) .site-footer,
+body:not([class]):has(> .main-content > .card:only-child > h2:first-child + p.text-muted:last-child) .site-footer {
+  max-width: var(--vp-message-width);
+}
+
+body.entry:not(:has(form)):has(> .main-content > .card > h2 + p:not([class])) .site-footer {
+  margin-top: 0;
+}
+
+/* --- Cards --- */
+body.entry:not(:has(form)):has(> .main-content > .card > h2 + p:not([class])) .card,
+body:not([class]):has(> .main-content > .card > h2 + p:not([class])) .card,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted:not(.mt-1)) .card,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1) .card,
+body:not([class]):has(> .main-content > .card > form[action="/logout"]) .card,
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .card,
+body:not([class]):has(> .main-content > .card > .table-info) .card,
+body:not([class]):has(> .main-content > .card:only-child > h2:first-child + p.text-muted:last-child) .card {
+  margin-bottom: var(--ds-space-4);
+  padding: var(--ds-space-5) min(var(--ds-space-5), 5vw);
+  background: var(--ds-card-bg);
+  border: 1px solid var(--ds-card-line);
+  border-radius: var(--ds-radius-lg);
+  box-shadow: var(--ds-shadow-card);
+}
+
+body.entry:not(:has(form)):has(> .main-content > .card > h2 + p:not([class])) .card,
+body:not([class]):has(> .main-content > .card > h2 + p:not([class])) .card,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted:not(.mt-1)) .card,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1) .card,
+body:not([class]):has(> .main-content > .card:only-child > h2:first-child + p.text-muted:last-child) .card {
+  padding: var(--ds-space-6) min(var(--ds-space-5), 7vw);
+}
+
+body.entry:not(:has(form)):has(> .main-content > .card > h2 + p:not([class])) .main-content > .card:first-child,
+body.entry:not(:has(form)):has(> .main-content > .card > h2 + p:not([class])) .voter-identity + .card,
+body:not([class]):has(> .main-content > .card > h2 + p:not([class])) .main-content > .card:first-child,
+body:not([class]):has(> .main-content > .card > h2 + p:not([class])) .voter-identity + .card,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted:not(.mt-1)) .main-content > .card:first-child,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted:not(.mt-1)) .voter-identity + .card,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1) .main-content > .card:first-child,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1) .voter-identity + .card,
+body:not([class]):has(> .main-content > .card > form[action="/logout"]) .main-content > .card:first-child,
+body:not([class]):has(> .main-content > .card > form[action="/logout"]) .voter-identity + .card,
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .main-content > .card:first-child,
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .voter-identity + .card,
+body:not([class]):has(> .main-content > .card > .table-info) .main-content > .card:first-child,
+body:not([class]):has(> .main-content > .card > .table-info) .voter-identity + .card,
+body:not([class]):has(> .main-content > .card:only-child > h2:first-child + p.text-muted:last-child) .main-content > .card:first-child,
+body:not([class]):has(> .main-content > .card:only-child > h2:first-child + p.text-muted:last-child) .voter-identity + .card {
+  border-top: 4px solid var(--ds-gold);
+}
+
+body:not([class]):has(> .main-content > .card > form[action="/logout"]) .position-card {
+  border-top: 4px solid var(--ds-gold);
+}
+
+/* Page heading: the login card's heading with its short violet rule above it. */
+body.entry:not(:has(form)):has(> .main-content > .card > h2 + p:not([class])) .card > h2,
+body:not([class]):has(> .main-content > .card > h2 + p:not([class])) .card > h2,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted:not(.mt-1)) .card > h2,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1) .card > h2,
+body:not([class]):has(> .main-content > .card:only-child > h2:first-child + p.text-muted:last-child) .card > h2 {
+  margin-bottom: var(--ds-space-3);
+  color: var(--ds-primary);
+  font-size: max(1.25rem, min(var(--ds-text-heading), 9vw));
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+body:not([class]):has(> .main-content > .card > form[action="/logout"]) .main-content > .card:first-child > h2,
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .main-content > .card:first-child > h2,
+body:not([class]):has(> .main-content > .card > .table-info) .main-content > .card:first-child > h2 {
+  margin-bottom: var(--ds-space-3);
+  color: var(--ds-primary);
+  font-size: max(1.25rem, min(1.75rem, 8vw));
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+body.entry:not(:has(form)):has(> .main-content > .card > h2 + p:not([class])) .card > h2::before,
+body:not([class]):has(> .main-content > .card > h2 + p:not([class])) .card > h2::before,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted:not(.mt-1)) .card > h2::before,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1) .card > h2::before,
+body:not([class]):has(> .main-content > .card:only-child > h2:first-child + p.text-muted:last-child) .card > h2::before {
+  content: "";
+  display: block;
+  width: 48px;
+  height: 4px;
+  margin-bottom: var(--ds-space-4);
+  background: var(--ds-primary);
+  border-radius: 2px;
+}
+
+/* Section headings (results positions, verify sections): the ballot's position heading. */
+body:not([class]):has(> .main-content > .card > form[action="/logout"]) .card:not(:first-child) > h2,
+body:not([class]):has(> .main-content > .card > .table-info) .card:not(:first-child) > h2 {
+  margin-bottom: var(--ds-space-3);
+  color: var(--ds-ink);
+  font-size: max(1.125rem, min(1.5rem, 7.5vw));
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+body:not([class]):has(> .main-content > .card > form[action="/logout"]) .card:not(:first-child) > h2::before,
+body:not([class]):has(> .main-content > .card > .table-info) .card:not(:first-child) > h2::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 0.95em;
+  margin-right: 0.55rem;
+  vertical-align: -0.1em;
+  background: var(--uniben-purple);
+  border-radius: 3px;
+}
+
+body.entry:not(:has(form)):has(> .main-content > .card > h2 + p:not([class])) .card p,
+body:not([class]):has(> .main-content > .card > h2 + p:not([class])) .card p,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted:not(.mt-1)) .card p,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1) .card p,
+body:not([class]):has(> .main-content > .card > form[action="/logout"]) .card p,
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .card p,
+body:not([class]):has(> .main-content > .card > .table-info) .card p,
+body:not([class]):has(> .main-content > .card:only-child > h2:first-child + p.text-muted:last-child) .card p {
+  color: var(--ds-ink);
+  overflow-wrap: anywhere;
+}
+
+body.entry:not(:has(form)):has(> .main-content > .card > h2 + p:not([class])) .card .text-muted,
+body:not([class]):has(> .main-content > .card > h2 + p:not([class])) .card .text-muted,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted:not(.mt-1)) .card .text-muted,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1) .card .text-muted,
+body:not([class]):has(> .main-content > .card > form[action="/logout"]) .card .text-muted,
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .card .text-muted,
+body:not([class]):has(> .main-content > .card > .table-info) .card .text-muted,
+body:not([class]):has(> .main-content > .card:only-child > h2:first-child + p.text-muted:last-child) .card .text-muted {
+  color: var(--ds-ink-muted);
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+body.entry:not(:has(form)):has(> .main-content > .card > h2 + p:not([class])) .card .text-muted strong,
+body:not([class]):has(> .main-content > .card > h2 + p:not([class])) .card .text-muted strong,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted:not(.mt-1)) .card .text-muted strong,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1) .card .text-muted strong,
+body:not([class]):has(> .main-content > .card > form[action="/logout"]) .card .text-muted strong,
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .card .text-muted strong,
+body:not([class]):has(> .main-content > .card > .table-info) .card .text-muted strong,
+body:not([class]):has(> .main-content > .card:only-child > h2:first-child + p.text-muted:last-child) .card .text-muted strong {
+  color: var(--ds-ink);
+}
+
+body.entry:not(:has(form)):has(> .main-content > .card > h2 + p:not([class])) .card p:last-child,
+body:not([class]):has(> .main-content > .card > h2 + p:not([class])) .card p:last-child,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted:not(.mt-1)) .card p:last-child,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1) .card p:last-child,
+body:not([class]):has(> .main-content > .card > form[action="/logout"]) .card p:last-child,
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .card p:last-child,
+body:not([class]):has(> .main-content > .card > .table-info) .card p:last-child,
+body:not([class]):has(> .main-content > .card:only-child > h2:first-child + p.text-muted:last-child) .card p:last-child {
+  margin-bottom: 0;
+}
+
+/* --- Alerts: the login treatment; the success alert gets a drawn check (decorative, no text) --- */
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted:not(.mt-1)) .alert,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1) .alert {
+  padding: var(--ds-space-3) min(var(--ds-space-4), 4vw);
+  border-radius: var(--ds-radius-sm);
+  border-left-width: 4px;
+  font-size: var(--ds-text-base);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted:not(.mt-1)) .alert-success,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1) .alert-success {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-3);
+  margin-bottom: var(--ds-space-4);
+  background-color: var(--green-tint);
+  border-color: var(--signboard-green);
+  color: var(--signboard-green);
+}
+
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted:not(.mt-1)) .alert-success::before,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1) .alert-success::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 0.5em;
+  height: 0.95em;
+  margin: 0 0.3em 0.2em 0.2em;
+  border-right: 3px solid currentColor;
+  border-bottom: 3px solid currentColor;
+  transform: rotate(45deg);
+}
+
+/* --- Identity banner on done and review (the ballot page's banner) --- */
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1) .voter-identity,
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .voter-identity {
+  position: relative;
+  margin-bottom: var(--ds-space-3);
+  padding: var(--ds-space-2) var(--ds-space-2) var(--ds-space-2) min(var(--ds-space-4), 4vw);
+  background: var(--ds-card-bg);
+  border: 1px solid var(--ds-card-line);
+  border-radius: var(--ds-radius-lg);
+  box-shadow: var(--ds-shadow-card);
+}
+
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1) .voter-identity-text,
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .voter-identity-text {
+  min-width: 0;
+  color: var(--ds-ink-muted);
+}
+
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1) .voter-identity-text strong,
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .voter-identity-text strong {
+  color: var(--ds-ink);
+}
+
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1) .voter-identity .btn,
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .voter-identity .btn {
+  width: auto;
+  min-height: var(--vp-tap);
+  padding: 0.5rem min(1.1rem, 3vw);
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 2px var(--ds-primary);
+  overflow-wrap: anywhere;
+}
+
+/* --- Buttons and the results link on the closed page --- */
+body:not([class]):has(> .main-content > .card > form[action="/logout"]) .card .btn,
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .card .btn {
+  min-height: 3.5rem;
+  padding-right: min(1rem, 3vw);
+  padding-left: min(1rem, 3vw);
+  font-size: var(--ds-text-input);
+  font-weight: 700;
+  border-radius: var(--ds-radius-md);
+  overflow-wrap: anywhere;
+}
+
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .review-actions .btn:not(.btn-secondary) {
+  box-shadow: var(--ds-shadow-button);
+}
+
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .review-actions .btn:not(.btn-secondary):hover {
+  background-color: var(--ds-primary-hover);
+}
+
+/* The results link stays inline in its sentence, so the full stop that follows it in the markup stays
+   on the same line, right after "number" (no break opportunity between a letter and a full stop). The
+   vertical padding makes the tap target at least 44px high; the paragraph's line height leaves room for
+   it, so a padded link line never overlaps the line above or below. */
+body:not([class]):has(> .main-content > .card > h2 + p:not([class])) .card p:has(> a[href="/"]) {
+  line-height: 2.75rem;
+}
+
+body:not([class]):has(> .main-content > .card > h2 + p:not([class])) .card a[href="/"] {
+  padding: 0.75rem 0;
+  color: var(--ds-primary);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+  border-radius: 6px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  overflow-wrap: anywhere;
+}
+
+body:not([class]):has(> .main-content > .card > h2 + p:not([class])) .card a[href="/"]:hover {
+  background-color: var(--bal-selected-bg);
+}
+
+body.entry:not(:has(form)):has(> .main-content > .card > h2 + p:not([class])) .btn:focus-visible,
+body.entry:not(:has(form)):has(> .main-content > .card > h2 + p:not([class])) a:focus-visible,
+body:not([class]):has(> .main-content > .card > h2 + p:not([class])) .btn:focus-visible,
+body:not([class]):has(> .main-content > .card > h2 + p:not([class])) a:focus-visible,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted:not(.mt-1)) .btn:focus-visible,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted:not(.mt-1)) a:focus-visible,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1) .btn:focus-visible,
+body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1) a:focus-visible,
+body:not([class]):has(> .main-content > .card > form[action="/logout"]) .btn:focus-visible,
+body:not([class]):has(> .main-content > .card > form[action="/logout"]) a:focus-visible,
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .btn:focus-visible,
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) a:focus-visible,
+body:not([class]):has(> .main-content > .card > .table-info) .btn:focus-visible,
+body:not([class]):has(> .main-content > .card > .table-info) a:focus-visible,
+body:not([class]):has(> .main-content > .card:only-child > h2:first-child + p.text-muted:last-child) .btn:focus-visible,
+body:not([class]):has(> .main-content > .card:only-child > h2:first-child + p.text-muted:last-child) a:focus-visible {
+  outline: 3px solid var(--ds-primary);
+  outline-offset: 3px;
+}
+
+/* --- Results: one tile per candidate; the count is large and never wraps --- */
+body:not([class]):has(> .main-content > .card > form[action="/logout"]) .result-list {
+  gap: var(--ds-space-3);
+  margin-top: var(--ds-space-3);
+}
+
+body:not([class]):has(> .main-content > .card > form[action="/logout"]) .result-item {
+  flex-wrap: wrap;
+  gap: var(--ds-space-3);
+  min-height: 3.5rem;
+  padding: var(--ds-space-3) min(var(--ds-space-4), 4vw);
+  background: #FFFFFF;
+  border: 1px solid var(--ds-card-line);
+  border-radius: var(--ds-radius-md);
+}
+
+body:not([class]):has(> .main-content > .card > form[action="/logout"]) .result-item-winner {
+  padding: calc(var(--ds-space-3) - 1px) calc(min(var(--ds-space-4), 4vw) - 1px);
+  background: var(--green-tint);
+  border: 2px solid var(--signboard-green);
+}
+
+/* Pictures in px on purpose: at 200-300% text a rem-sized picture would leave the name no room. */
+body:not([class]):has(> .main-content > .card > form[action="/logout"]) .result-item .candidate-img {
+  width: 64px;
+  height: 64px;
+  margin: 0;
+  border-radius: var(--ds-radius-md);
+  box-shadow: 0 2px 6px rgba(31, 26, 43, 0.15);
+}
+
+/* The name and count keep at least 10rem beside the picture; otherwise they move under it. */
+body:not([class]):has(> .main-content > .card > form[action="/logout"]) .result-body {
+  flex: 1 1 10rem;
+}
+
+body:not([class]):has(> .main-content > .card > form[action="/logout"]) .result-body .choice-text {
+  color: var(--ds-ink);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+body:not([class]):has(> .main-content > .card > form[action="/logout"]) .result-body .result-votes {
+  color: var(--ds-primary);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+body:not([class]):has(> .main-content > .card > form[action="/logout"]) .result-badge {
+  font-size: 0.9375rem;
+}
+
+body:not([class]):has(> .main-content > .card > form[action="/logout"]) .unopposed-note {
+  margin: var(--ds-space-3) 0;
+  padding: var(--ds-space-3) min(var(--ds-space-4), 4vw);
+  background: var(--bal-gold-tint);
+  border-left: 4px solid var(--ds-gold-deep);
+  border-radius: var(--ds-radius-sm);
+  color: var(--ds-ink);
+  overflow-wrap: anywhere;
+}
+
+/* --- Verify: label above value; side by side once the card is wide enough for both. The card is
+   the container, so 200-300% text keeps the stacked layout instead of a sliver of a column. --- */
+body:not([class]):has(> .main-content > .card > .table-info) .card {
+  container: vp-verify / inline-size;
+}
+
+body:not([class]):has(> .main-content > .card > .table-info) .table-info {
+  width: 100%;
+  margin: var(--ds-space-2) 0 var(--ds-space-3);
+  border-collapse: collapse;
+}
+
+body:not([class]):has(> .main-content > .card > .table-info) .table-info tr {
+  border-bottom: 1px solid var(--ds-card-line);
+}
+
+body:not([class]):has(> .main-content > .card > .table-info) .table-info tr:last-child {
+  border-bottom: 0;
+}
+
+body:not([class]):has(> .main-content > .card > .table-info) .table-info th {
+  display: block;
+  padding: var(--ds-space-3) 0 0.1rem;
+  color: var(--ds-ink-muted);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+body:not([class]):has(> .main-content > .card > .table-info) .table-info td {
+  display: block;
+  padding: 0 0 var(--ds-space-3);
+  color: var(--ds-ink);
+  overflow-wrap: anywhere;
+}
+
+body:not([class]):has(> .main-content > .card > .table-info) .table-info td .text-muted {
+  font-size: 1rem;
+}
+
+body:not([class]):has(> .main-content > .card > .table-info) .table-info code {
+  padding: 0.05rem 0.3rem;
+  background: var(--vp-code-bg);
+  border-radius: 6px;
+  color: var(--ds-ink);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+body:not([class]):has(> .main-content > .card > .table-info) .badge {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.5;
+  background: var(--lavender-tint);
+  color: var(--ds-ink);
+  overflow-wrap: anywhere;
+}
+
+body:not([class]):has(> .main-content > .card > .table-info) .badge-warning {
+  background: var(--academic-gold);
+  color: var(--ds-ink);
+}
+
+body:not([class]):has(> .main-content > .card > .table-info) .badge-success {
+  background: var(--signboard-green);
+  color: #FFFFFF;
+}
+
+body:not([class]):has(> .main-content > .card > .table-info) .badge-secondary {
+  background: var(--muted-plum);
+  color: #FFFFFF;
+}
+
+@container vp-verify (min-width: 30rem) {
+  body:not([class]):has(> .main-content > .card > .table-info) .table-info th,
+  body:not([class]):has(> .main-content > .card > .table-info) .table-info td {
+    display: table-cell;
+    padding: var(--ds-space-3) var(--ds-space-3) var(--ds-space-3) 0;
+    vertical-align: baseline;
+  }
+
+  body:not([class]):has(> .main-content > .card > .table-info) .table-info th {
+    width: 40%;
+  }
+
+  body:not([class]):has(> .main-content > .card > .table-info) .table-info td {
+    padding-right: 0;
+  }
+}
+
+/* --- No-script review: the ballot page's on-page review, with the same Change pill. The pill wraps
+   inside itself and its row at large text instead of running past the card. --- */
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) form#ballot-form > .card {
+  overflow: hidden;
+  padding-top: 0;
+  border-top: 0;
+}
+
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) form#ballot-form > .card > h2,
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) form#ballot-form > .card > h2 + .text-muted {
+  margin-right: calc(-1 * min(var(--ds-space-5), 5vw));
+  margin-left: calc(-1 * min(var(--ds-space-5), 5vw));
+  padding-right: min(var(--ds-space-5), 5vw);
+  padding-left: min(var(--ds-space-5), 5vw);
+  background: linear-gradient(90deg, var(--ds-hero-top), var(--ds-hero-bottom));
+  color: var(--ds-on-hero);
+}
+
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) form#ballot-form > .card > h2 {
+  margin-bottom: 0;
+  padding-top: var(--ds-space-5);
+  padding-bottom: var(--ds-space-2);
+  font-size: max(1.25rem, min(1.75rem, 8vw));
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) form#ballot-form > .card > h2 + .text-muted {
+  margin-bottom: var(--ds-space-5);
+  padding-bottom: var(--ds-space-5);
+  border-bottom: 4px solid var(--ds-gold-deep);
+  font-size: 1rem;
+}
+
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .review-list {
+  gap: var(--ds-space-3);
+  container: vp-review / inline-size;
+}
+
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .review-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  row-gap: 0.15rem;
+  padding: var(--ds-space-3) min(var(--ds-space-4), 4vw);
+  background: #FFFFFF;
+  border: 1px solid var(--ds-card-line);
+  border-radius: var(--ds-radius-md);
+}
+
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .review-item > * {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .review-item > .candidate-img {
+  width: 64px;
+  height: 64px;
+  margin: 0 0 var(--ds-space-2);
+  border-radius: var(--ds-radius-md);
+}
+
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .review-item > strong {
+  color: var(--ds-ink-muted);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .review-item > strong + span {
+  color: var(--ds-ink);
+  font-size: max(var(--ds-text-base), min(1.25rem, 6vw));
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .review-item > .unopposed-mark {
+  justify-self: start;
+  margin-top: 0.2rem;
+  padding: 0 0.6rem;
+  background: var(--bal-gold-tint);
+  border: 1px solid var(--ds-gold-deep);
+  border-radius: 999px;
+  color: var(--ds-ink);
+  font-size: 0.9375rem;
+  font-style: normal;
+  font-weight: 600;
+  overflow-wrap: break-word;
+}
+
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .review-item > .review-change {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-height: var(--vp-tap);
+  margin: var(--ds-space-2) 0 0;
+  padding: 0.25rem min(1rem, 4vw);
+  color: var(--ds-primary);
+  background: #FFFFFF;
+  border: 2px solid var(--ds-primary);
+  border-radius: 999px;
+  box-shadow: none;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  white-space: normal;
+}
+
+body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .review-item > .review-change:hover {
+  background: var(--bal-selected-bg);
+}
+
+@container vp-review (min-width: 17rem) {
+  body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .review-item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--ds-space-3);
+  }
+
+  body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .review-item:has(> .candidate-img) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .review-item > * {
+    grid-column: 1;
+  }
+
+  body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .review-item:has(> .candidate-img) > * {
+    grid-column: 2;
+  }
+
+  body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .review-item > .candidate-img {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    margin: 0;
+  }
+
+  body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .review-item > .review-change {
+    grid-column: -2;
+    grid-row: 1 / span 2;
+    margin-top: 0;
+  }
+
+  body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .review-item > .unopposed-mark {
+    grid-column: 1 / -1;
+  }
+
+  body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .review-item:has(> .candidate-img) > .unopposed-mark {
+    grid-column: 2 / -1;
+  }
+}
+
+/* --- Tablets and desktops --- */
+@media (min-width: 48rem) {
+  body:not([class]):has(> .main-content > .card > h2 + p:not([class])) .site-header,
+  body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted:not(.mt-1)) .site-header,
+  body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1) .site-header,
+  body:not([class]):has(> .main-content > .card > form[action="/logout"]) .site-header,
+  body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .site-header,
+  body:not([class]):has(> .main-content > .card > .table-info) .site-header,
+  body:not([class]):has(> .main-content > .card:only-child > h2:first-child + p.text-muted:last-child) .site-header {
+    padding: var(--ds-space-6) var(--ds-space-5) 4.5rem;
+  }
+
+  body:not([class]):has(> .main-content > .card > h2 + p:not([class])) .site-title,
+  body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted:not(.mt-1)) .site-title,
+  body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1) .site-title,
+  body:not([class]):has(> .main-content > .card > form[action="/logout"]) .site-title,
+  body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .site-title,
+  body:not([class]):has(> .main-content > .card > .table-info) .site-title,
+  body:not([class]):has(> .main-content > .card:only-child > h2:first-child + p.text-muted:last-child) .site-title {
+    font-size: 1.75rem;
+  }
+
+  body:not([class]):has(> .main-content > .card > h2 + p:not([class])) .site-logo,
+  body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted:not(.mt-1)) .site-logo,
+  body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1) .site-logo,
+  body:not([class]):has(> .main-content > .card > form[action="/logout"]) .site-logo,
+  body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .site-logo,
+  body:not([class]):has(> .main-content > .card > .table-info) .site-logo,
+  body:not([class]):has(> .main-content > .card:only-child > h2:first-child + p.text-muted:last-child) .site-logo {
+    width: 56px;
+    height: 56px;
+  }
+
+  body:not([class]):has(> .main-content > .card > h2 + p:not([class])) .main-content,
+  body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted:not(.mt-1)) .main-content,
+  body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1) .main-content,
+  body:not([class]):has(> .main-content > .card > form[action="/logout"]) .main-content,
+  body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .main-content,
+  body:not([class]):has(> .main-content > .card > .table-info) .main-content,
+  body:not([class]):has(> .main-content > .card:only-child > h2:first-child + p.text-muted:last-child) .main-content {
+    margin-top: -3rem;
+  }
+
+  body:not([class]):has(> .main-content > .card > h2 + p:not([class])) .main-content,
+  body:not([class]):has(> .main-content > .card > h2 + p:not([class])) .site-footer,
+  body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted:not(.mt-1)) .main-content,
+  body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted:not(.mt-1)) .site-footer,
+  body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1) .main-content,
+  body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1) .site-footer,
+  body:not([class]):has(> .main-content > .card:only-child > h2:first-child + p.text-muted:last-child) .main-content,
+  body:not([class]):has(> .main-content > .card:only-child > h2:first-child + p.text-muted:last-child) .site-footer {
+    max-width: var(--vp-message-width-wide);
+  }
+
+  body.entry:not(:has(form)):has(> .main-content > .card > h2 + p:not([class])) .card,
+  body:not([class]):has(> .main-content > .card > h2 + p:not([class])) .card,
+  body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted:not(.mt-1)) .card,
+  body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1) .card,
+  body:not([class]):has(> .main-content > .card > form[action="/logout"]) .card,
+  body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .card,
+  body:not([class]):has(> .main-content > .card > .table-info) .card,
+  body:not([class]):has(> .main-content > .card:only-child > h2:first-child + p.text-muted:last-child) .card {
+    padding: var(--ds-space-6);
+  }
+
+  body.entry:not(:has(form)):has(> .main-content > .card > h2 + p:not([class])) .card,
+  body:not([class]):has(> .main-content > .card > h2 + p:not([class])) .card,
+  body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted:not(.mt-1)) .card,
+  body:not([class]):has(> .main-content > .card > h2 + .alert-success + p.text-muted.mt-1) .card,
+  body:not([class]):has(> .main-content > .card:only-child > h2:first-child + p.text-muted:last-child) .card {
+    padding: 2.5rem min(2.5rem, 7vw);
+  }
+
+  body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) form#ballot-form > .card {
+    padding-top: 0;
+  }
+
+  body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) form#ballot-form > .card > h2,
+  body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) form#ballot-form > .card > h2 + .text-muted {
+    margin-right: calc(-1 * var(--ds-space-6));
+    margin-left: calc(-1 * var(--ds-space-6));
+    padding-right: var(--ds-space-6);
+    padding-left: var(--ds-space-6);
+  }
+
+  body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .review-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  body:not([class]):has(> .main-content > form#ballot-form[action="/vote"] > .card > .review-list):not(:has(#ballot-section)) .review-actions .btn {
+    flex: 1 1 12rem;
+    min-width: 0;
+  }
+
+  body.entry:not(:has(form)):has(> .main-content > .card > h2 + p:not([class])) .site-header {
+    padding: var(--ds-space-7) min(var(--ds-space-5), 5vw) 5.5rem;
+  }
+
+  body.entry:not(:has(form)):has(> .main-content > .card > h2 + p:not([class])) .site-title {
+    max-width: 34rem;
+    font-size: 2.25rem;
+  }
+
+  body.entry:not(:has(form)):has(> .main-content > .card > h2 + p:not([class])) .site-logo {
+    width: 72px;
+    height: 72px;
+  }
+
+  body.entry:not(:has(form)):has(> .main-content > .card > h2 + p:not([class])) .main-content {
+    max-width: var(--vp-message-width-wide);
+    margin-top: -3.5rem;
+  }
+
+  body.entry:not(:has(form)):has(> .main-content > .card > h2 + p:not([class])) .site-footer {
+    max-width: var(--vp-message-width-wide);
+  }
+}

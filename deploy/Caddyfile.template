@@ -1,0 +1,22 @@
+# deploy/Caddyfile.template
+# Caddy 2 configuration for Online Student Election (T267)
+# Automatic HTTPS, security headers, access logs disabled, proxy to Gunicorn on 127.0.0.1:8000.
+#
+# Not a live Caddyfile: scripts/deploy.sh replaces the site-address placeholder below with the host parsed from
+# VOTING_URL in /etc/voting/voting.env and installs the result as /etc/caddy/Caddyfile.
+# See docs/hostname.md. Preview with: scripts/deploy.sh --render-only
+__VOTING_HOST__ {
+    encode zstd gzip
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Frame-Options "DENY"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "no-referrer"
+        Permissions-Policy "geolocation=(), camera=(), microphone=()"
+        Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
+        -Server
+    }
+
+    reverse_proxy 127.0.0.1:8000
+}

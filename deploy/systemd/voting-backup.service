@@ -1,0 +1,31 @@
+[Unit]
+Description=Online Student Election Encrypted Database Backup
+Documentation=file:/opt/voting/specs/001-online-student-election/contracts/operations.md
+After=network.target postgresql.service
+
+[Service]
+Type=oneshot
+# Root: reads /etc/voting/backup.env and /etc/voting/migrate.env (root:root 0600) and writes
+# /var/backups/voting (root:root 0700). pg_dump output goes straight into gpg --symmetric
+# AES256; no plaintext dump is written. The script refuses to write a new dump after
+# closed_at + dispute_window_days while identifying rows remain.
+User=root
+Group=root
+WorkingDirectory=/opt/voting
+UMask=0077
+ExecStart=/opt/voting/scripts/backup.sh
+StandardOutput=journal
+StandardError=journal
+TimeoutStartSec=600
+
+ProtectSystem=strict
+ReadWritePaths=/var/backups/voting
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

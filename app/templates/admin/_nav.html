@@ -1,0 +1,14 @@
+{#- T290: one navigation row for every admin page, always the first thing in the page body.
+    The page sets nav_current before including this file. Navigation only: plain links. -#}
+<nav class="admin-nav" aria-label="Admin pages">
+  {% for key, href, label in [
+      ("dashboard", "/admin/", "Dashboard"),
+      ("roster", "/admin/roster", "Roster"),
+      ("ballot", "/admin/ballot", "Ballot"),
+      ("lifecycle", "/admin/election", "Voting"),
+      ("settings", "/admin/settings", "Settings"),
+      ("activity", "/admin/actions", "Activity Log"),
+      ("results", "/admin/results", "Results")] %}
+  <a href="{{ href }}" class="admin-nav-link{% if nav_current == key %} is-current{% endif %}"{% if nav_current == key %} aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>

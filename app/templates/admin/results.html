@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Election Results - Student Election{% endblock %}
+{% block header_title %}Election Results{% endblock %}
+
+{% block extra_head %}
+<meta http-equiv="refresh" content="45">
+{% endblock %}
+
+{% block body_attrs %} class="console"{% endblock %}
+
+{% block content %}
+{% set nav_current = "results" %}{% include "admin/_nav.html" %}
+<div class="card">
+  <h2>Turnout</h2>
+  <p><small class="text-muted">Updates every 45 seconds and keeps you signed in.</small></p>
+  <table class="table-info">
+    <tbody>
+      <tr>
+        <th scope="row">Election Status:</th>
+        <td>{{ election.election_status|capitalize }}</td>
+      </tr>
+      <tr>
+        <th scope="row">Registered Voters:</th>
+        <td>{{ results.registered }}</td>
+      </tr>
+      <tr>
+        <th scope="row">Votes Cast:</th>
+        <td>{{ results.voted }}</td>
+      </tr>
+      <tr>
+        <th scope="row">% Who Have Voted:</th>
+        <td><strong>{{ results.turnout_percent }}%</strong></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Candidate Results</h2>
+  {% include "admin/_candidate_tally.html" %}
+</div>
+
+{% if election.election_status == 'closed' %}
+<div class="card">
+  <h2>After Closing</h2>
+  <a href="/admin/reconciliation" class="btn btn-secondary">Check and Certify Results</a>
+  <a href="/admin/reconciliation/addendum" class="btn btn-secondary">Late Additions List</a>
+</div>
+{% endif %}
+
+<div class="card">
+  <a href="/admin/" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+[Unit]
+Description=Online Student Election Web Application
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=voting
+Group=voting
+WorkingDirectory=/opt/voting
+EnvironmentFile=/etc/voting/voting.env
+EnvironmentFile=-/etc/voting/admin.env
+ExecStart=/opt/voting/.venv/bin/gunicorn --workers 2 --worker-class gthread --threads 8 --bind 127.0.0.1:8000 --timeout 30 --error-logfile - "app:create_app()"
+Restart=always
+RestartSec=5s
+
+# Security sandboxing
+# The application needs no privilege escalation; fail closed.
+NoNewPrivileges=true
+ProtectSystem=strict
+# Admin picture upload (T277) writes only here; scripts/deploy.sh creates it owned by voting.
+ReadWritePaths=/opt/voting/app/static/candidates
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

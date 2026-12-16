@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Polls Not Open &bull; Student Election{% endblock %}
+{% block header_title %}Student Election 2026{% endblock %}
+
+{% block body_attrs %} class="entry"{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Polls Are Not Open Yet</h2>
+  <p>Voting has not started yet.</p>
+  {% if scheduled_opens_at %}
+  <p class="text-muted">Voting starts at: <strong>{{ scheduled_opens_at|readable_time }}</strong> ({{ election_timezone }}).</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ballot &bull; Student Election</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png">
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/ballot-init.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-title">
+      <img class="site-logo" src="/static/header-logo.png" alt="" width="40" height="40">
+      <span>Student Election</span>
+    </div>
+  </header>
+
+  <main class="main-content">
+    
+
+<div class="voter-identity">
+  <p class="voter-identity-text">Voting as <strong>Synthetic Voter</strong></p>
+  <form method="POST" action="/logout" class="voter-identity-logout">
+    <input type="hidden" name="csrf_token" value="CSRF-FIXED-TOKEN">
+    <button type="submit" class="btn btn-secondary btn-sm">Log out</button>
+  </form>
+</div>
+<form id="ballot-form" method="POST" action="/vote" autocomplete="off" data-start-screen="1">
+  <input type="hidden" name="csrf_token" value="CSRF-FIXED-TOKEN">
+
+  <!-- Ballot Section (selection form) -->
+  <div id="ballot-section">
+    
+    <nav id="screen-progress" class="screen-progress hidden" aria-label="Ballot progress">
+      <ol class="screen-progress-list">
+        
+        <li class="screen-seg" data-seg="1">
+          <button type="button" class="screen-seg-btn" data-seg-button="1" disabled>
+            <span class="screen-seg-check" aria-hidden="true">&#10003;</span>
+            <span class="visually-hidden">President: </span>
+            <span class="visually-hidden screen-seg-status">later</span>
+          </button>
+        </li>
+        
+        <li class="screen-seg" data-seg="2">
+          <button type="button" class="screen-seg-btn" data-seg-button="2" disabled>
+            <span class="screen-seg-check" aria-hidden="true">&#10003;</span>
+            <span class="visually-hidden">Vice President, General Secretary: </span>
+            <span class="visually-hidden screen-seg-status">later</span>
+          </button>
+        </li>
+        
+      </ol>
+    </nav>
+    
+
+    
+    
+    <section class="ballot-screen" id="screen-1" data-screen="1" tabindex="-1"
+             aria-label="President">
+      
+      <div class="card position-card" data-position-id="p-1" data-position-title="President">
+        <h2>President</h2>
+        
+        <p class="text-muted">Choose one candidate.</p>
+        
+
+        
+
+        <div class="choice-list">
+          
+          
+          <label class="choice-label">
+            <input type="radio" name="choice_p-1" value="c-1"
+                   
+                   >
+            
+            <img class="candidate-img" src="/static/candidates/a.webp" width="400" height="400" alt="Photo of Candidate A" loading="lazy" decoding="async">
+            
+            <span class="choice-text">Candidate A</span>
+          </label>
+          
+          
+          
+          <label class="choice-label">
+            <input type="radio" name="choice_p-1" value="c-2"
+                   
+                   >
+            
+            <span class="choice-text">Candidate B</span>
+          </label>
+          
+          
+        </div>
+      </div>
+      
+    </section>
+    
+    
+    <section class="ballot-screen" id="screen-2" data-screen="2" tabindex="-1"
+             aria-label="Vice President, General Secretary">
+      
+      <div class="card position-card" data-position-id="p-2" data-position-title="Vice President" data-unopposed="true">
+        <h2>Vice President</h2>
+        
+        <p class="unopposed-note" id="unopposed-p-2"><strong>Unopposed.</strong> Only one candidate is running. This choice is set and cannot be changed.</p>
+        
+
+        
+
+        <div class="choice-list">
+          
+          
+          <label class="choice-label choice-locked">
+            <input type="radio" value="c-3" checked disabled aria-describedby="unopposed-p-2">
+            <input type="hidden" name="choice_p-2" value="c-3">
+            
+            <span class="choice-text">Candidate C</span>
+          </label>
+          
+          
+        </div>
+      </div>
+      
+      <div class="card position-card" data-position-id="p-3" data-position-title="General Secretary">
+        <h2>General Secretary</h2>
+        
+        <p class="text-muted">Choose one candidate.</p>
+        
+
+        
+
+        <div class="choice-list">
+          
+          
+          <label class="choice-label">
+            <input type="radio" name="choice_p-3" value="c-4"
+                   
+                   >
+            
+            <span class="choice-text">Candidate D</span>
+          </label>
+          
+          
+          
+          <label class="choice-label">
+            <input type="radio" name="choice_p-3" value="c-5"
+                   
+                   >
+            
+            <img class="candidate-img" src="/static/candidates/e.webp" width="400" height="400" alt="Photo of Candidate E" loading="lazy" decoding="async">
+            
+            <span class="choice-text">Candidate E</span>
+          </label>
+          
+          
+        </div>
+      </div>
+      
+    </section>
+    
+
+    <p id="screen-hint" class="screen-hint hidden" role="status" aria-live="polite"></p>
+
+    <div class="card">
+      <div id="ballot-error" class="alert alert-error hidden" role="alert">
+        
+      </div>
+      <div class="screen-actions">
+        <button type="button" id="btn-prev" class="btn btn-secondary hidden">Previous</button>
+        <button type="button" id="btn-next" class="btn hidden" disabled>Next</button>
+        <!-- Mandatory review: with JavaScript this is shown on the page once every screen is
+             complete; without it the form posts to /review. There is no submit control that
+             skips the review. -->
+        <button type="submit" id="btn-review" class="btn" formaction="/review">Check Choices</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Review Section (hidden by default, revealed client-side) -->
+  <div id="review-section" class="hidden">
+    <div class="card">
+      <h2>Check Your Choices</h2>
+      <p class="text-muted">Check your choices. Once sent, your vote cannot be changed.</p>
+
+      <ul id="review-list" class="review-list">
+        <!-- Injected via review.js -->
+      </ul>
+
+      <div class="review-actions">
+        <button type="submit" id="btn-submit" class="btn">Confirm &amp; Send Vote</button>
+        <button type="button" id="btn-edit" class="btn btn-secondary">Change Choices</button>
+      </div>
+    </div>
+  </div>
+</form>
+
+  </main>
+
+  <footer class="site-footer">
+    
+    <p>Official Student Election Portal &bull; Nov 9, 2026</p>
+    
+  </footer>
+
+  
+<script src="/static/ballot-timer.js"></script>
+<script src="/static/review.js"></script>
+
+</body>
+</html>

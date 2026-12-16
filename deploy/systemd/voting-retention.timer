@@ -1,0 +1,15 @@
+[Unit]
+Description=Online Student Election Dispute-Window Retention Timer
+
+[Timer]
+# Daily. The timer knows nothing about the dispute window: retention.sh reads
+# closed_at + dispute_window_days from the database and exits without changes until it has
+# elapsed. Unattended runs delete only expired dumps; the identifying-data purge still needs
+# the go-ahead file.
+OnCalendar=*-*-* 03:30:00
+AccuracySec=1min
+Persistent=true
+Unit=voting-retention.service
+
+[Install]
+WantedBy=timers.target

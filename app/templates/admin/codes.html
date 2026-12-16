@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Voting Codes - Student Election{% endblock %}
+{% block header_title %}Voting Codes & Batch Sending{% endblock %}
+
+{% block body_attrs %} class="console"{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Batch Code Sender</h2>
+  <p>Manage code distribution batches and monitor Gmail SMTP sending limits.</p>
+
+  {% if success_message %}
+  <div class="alert alert-success" role="alert">
+    {{ success_message }}
+  </div>
+  {% endif %}
+
+  {% if error_message %}
+  <div class="alert alert-error" role="alert">
+    {{ error_message }}
+  </div>
+  {% endif %}
+
+  <div class="grid grid-2 codes-status-grid">
+    <div class="card codes-card-secondary">
+      <h3>Roster Status</h3>
+      <p><strong>Roster Frozen:</strong> {% if status.roster_frozen %}Yes (Locked){% else %}<span class="text-danger-bold">No (Draft)</span>{% endif %}</p>
+      <p><strong>Total Voters:</strong> {{ status.voter_count }}</p>
+      <p><strong>Registered Count:</strong> {{ status.voter_count }}</p>
+    </div>
+
+    <div class="card codes-card-secondary">
+      <h3>Codes Status</h3>
+      <p><strong>Codes Issued:</strong> {{ status.codes_issued }}</p>
+      <p><strong>Codes Sent:</strong> {{ status.codes_sent }}</p>
+      <p><strong>Codes Pending:</strong> {{ status.codes_pending }}</p>
+      <p><strong>Codes Failed:</strong> {{ status.codes_failed }}</p>
+    </div>
+
+    <div class="card codes-card-secondary">
+      <h3>SMTP Quota (Rolling 24h)</h3>
+      <p><strong>Sent in last 24h:</strong> {{ quota.sent_last_24h }}</p>
+      <p><strong>Daily Send Cap:</strong> {{ quota.cap }}</p>
+      <p><strong>Quota Remaining:</strong> {{ quota.remaining }}</p>
+      {% if quota.window_resets_at %}
+      <p><strong>Window Resets At:</strong> {{ quota.window_resets_at|readable_time }}</p>
+      {% endif %}
+    </div>
+
+    <div class="card codes-card-secondary">
+      <h3>Pre-Batch Gate</h3>
+      <p><strong>Gate Status:</strong> 
+        {% if gate_valid %}
+          <span class="text-success-bold">Verified (/etc/voting/prebatch-gate)</span>
+        {% else %}
+          <span class="text-danger-bold">Disabled ({{ gate_reason }})</span>
+        {% endif %}
+      </p>
+    </div>
+  </div>
+
+  {% if status.last_batch_status %}
+  <div class="card card-batch-status">
+    <h3>Last Batch Status</h3>
+    <p><strong>Status:</strong> <code>{{ status.last_batch_status }}</code></p>
+    {% if status.last_batch_note %}
+    <p><strong>Details:</strong> {{ status.last_batch_note }}</p>
+    {% endif %}
+    {% if status.last_batch_status == 'stopped_quota' %}
+    <div class="alert alert-error alert-mt-half">
+      <strong>Notice:</strong> Batch was stopped due to Gmail SMTP quota throttling. Wait for the rolling 24h quota window to reset before sending again.
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <div class="card card-send-action">
+    <h3>Send Next Batch</h3>
+    <p>Initiating a batch triggers the systemd <code>voting-send.service</code> in the background. SMTP delivery runs with message pacing (2-5s per email).</p>
+
+    {% if not status.roster_frozen %}
+    <div class="alert alert-error">
+      Roster is not frozen yet. Roster freeze is required before code sending.
+    </div>
+    {% elif not gate_valid %}
+    <div class="alert alert-error">
+      Sending is disabled until the target VM pre-batch gate passes verification.
+      <br><small>{{ gate_reason }}</small>
+    </div>
+    {% elif quota.remaining <= 0 %}
+    <div class="alert alert-error">
+      Daily send quota exhausted (0 remaining). Wait for the rolling window to reset.
+    </div>
+    {% else %}
+    <form method="POST" action="/admin/codes/send" class="form-standard">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="form-actions mt-1">
+        <button type="submit" class="btn btn-primary">
+          Start Sending Batch
+        </button>
+      </div>
+    </form>
+    {% endif %}
+  </div>
+
+  <div class="mt-1-5">
+    <a href="/admin/codes/helpdesk" class="btn btn-secondary">Go to Help Desk Code Issuance</a>
+  </div>
+</div>
+{% endblock %}

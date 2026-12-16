@@ -1,0 +1,12 @@
+{#- T239: the voter's own registry name, shown only on the ballot, review and confirmation pages after a
+    successful matric login. It is the exact normalized name (autoescaped), never supplied or edited by the
+    voter, and the log-out control is a CSRF-protected POST so the name never appears in a URL. -#}
+{% if voter_name %}
+<div class="voter-identity">
+  <p class="voter-identity-text">Voting as <strong>{{ voter_name }}</strong></p>
+  <form method="POST" action="/logout" class="voter-identity-logout">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit" class="btn btn-secondary btn-sm">Log out</button>
+  </form>
+</div>
+{% endif %}
